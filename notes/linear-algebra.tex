@@ -1,0 +1,499 @@
+\documentclass[11pt]{mlnotes}
+\usetikzlibrary{matrix}
+
+% Exercises: each comes in two interchangeable versions, A and B (B is harder).
+\newcounter{exercise}
+\newcommand{\exercise}[2]{%
+  \par\smallskip\refstepcounter{exercise}%
+  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.A}}\quad #1\par
+  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.B}}\quad #2}
+
+\begin{document}
+
+\worksheethead{Machine Learning Foundations}{Linear Algebra}%
+  {lists of numbers, grids of numbers, and the handful of operations we do to them}
+
+Each operation is shown once, then you practice it. \textbf{Every exercise comes in
+two versions, A and B; do whichever one you like.} Answers are at the back.
+
+\section{Numbers, vectors, and matrices}
+
+A \textbf{number} is just a single value, like $3$ or $-1.5$.
+
+A \textbf{vector} is a list of numbers. We write it in \textbf{bold lowercase} and
+stack the numbers in a column inside square brackets:
+\[
+  \vv{a}=\begin{bmatrix}2\\5\\1\end{bmatrix}.
+\]
+The numbers inside are its \textbf{entries}. We point at one entry with a small
+number below the name: $a_1$ is the first entry, $a_2$ the second, and so on. Here
+$a_1=2$, $a_2=5$, $a_3=1$.
+
+A \textbf{matrix} is a grid of numbers. We write it in \textbf{bold uppercase}:
+\[
+  \mat{A}=\begin{bmatrix}2&5&1\\0&3&4\end{bmatrix}.
+\]
+This one has $2$ rows and $3$ columns, so we call it a $2$ by $3$ matrix (it is row by column). We point
+at one entry with two small numbers: $A_{ij}$ is the entry in row $i$, column $j$
+(notice it's always row first, then column). Here $A_{12}=5$ and $A_{23}=4$.
+
+$\R$ is the set of all real numbers (positive, negative, fractions, zero). $\R^{n}$
+is the set of all vectors with $n$ entries. The vector $\vv{a}$ above has $3$
+entries, so we say $\vv{a}\in\R^{3}$ (the symbol $\in$ means ``is in,'' so this
+reads ``$\vv{a}$ is in $\R$-three''). For instance
+$\begin{bmatrix}1\\2\\3\end{bmatrix}\in\R^{3}$, while $\begin{bmatrix}1\\2\end{bmatrix}$
+is not ($2$ entries) and $\begin{bmatrix}1\\2\\3\\4\end{bmatrix}$ is not ($4$
+entries, so it is in $\R^{4}$).
+
+\exercise{For $\mat{B}=\begin{bmatrix}7&2\\1&4\\0&5\end{bmatrix}$: how many rows and columns? What is $B_{31}$? What is $B_{22}$?}
+         {For $\mat{C}=\begin{bmatrix}3&1&4\\1&5&9\\2&6&5\end{bmatrix}$: how many rows and columns? What is $C_{23}$? What is $C_{31}$?}
+
+\section{Vectors as points in space}
+
+A vector with two entries is a \textbf{point} in the plane: the first entry is how
+far to go across, the second how far to go up. We can also draw it as an
+\textbf{arrow} from the origin out to that point.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Stealth,scale=0.9,line cap=round]
+  \draw[help lines,black!12] (0,0) grid (3,2);
+  \draw[->,black!40] (-0.4,0)--(3.9,0) node[right,black!55,font=\footnotesize]{across ($x$)};
+  \draw[->,black!40] (0,-0.4)--(0,2.7) node[above,black!55,font=\footnotesize]{up ($y$)};
+  \foreach \t in {1,2,3} \draw[black!40] (\t,-0.07)--(\t,0.07) node[below=1pt,black!55,font=\footnotesize]{$\t$};
+  \foreach \t in {1,2} \draw[black!40] (-0.07,\t)--(0.07,\t) node[left=1pt,black!55,font=\footnotesize]{$\t$};
+  \draw[black!45,dashed] (3,0)--(3,2)--(0,2);
+  \draw[->,very thick,nnin] (0,0)--(3,2);
+  \fill[nnin] (3,2) circle (2.2pt);
+  \node[above right,font=\footnotesize] at (3,2) {$\begin{bmatrix}3\\2\end{bmatrix}$};
+\end{tikzpicture}
+\caption{The vector $\begin{bmatrix}3\\2\end{bmatrix}$ drawn as a point ($3$ across,
+$2$ up) and as an arrow from the origin to it.}
+\end{figure}
+
+A vector with three entries is a point in three-dimensional space. In general,
+$\R^{n}$ is the space of all vectors with $n$ entries: $\R^{2}$ is the flat plane,
+$\R^{3}$ is the space around you, and $\R^{n}$ keeps going for any $n$. Every
+operation on this sheet works exactly the same on a list of ten numbers as on a
+list of two.
+
+\exercise{Which space does $\begin{bmatrix}1\\0\\2\\5\end{bmatrix}$ live in?}
+         {Which space does $\begin{bmatrix}2\\-1\\0\\3\\6\end{bmatrix}$ live in?}
+
+\section{Multiplying a vector or matrix by a number}
+
+To multiply a vector by a single number, multiply \emph{every} entry by that
+number.
+\[
+  3\begin{bmatrix}2\\-1\end{bmatrix}
+  =\begin{bmatrix}3\cdot 2\\3\cdot(-1)\end{bmatrix}
+  =\begin{bmatrix}6\\-3\end{bmatrix}.
+\]
+A matrix works the same way, every entry:
+\[
+  2\begin{bmatrix}1&0\\3&2\end{bmatrix}
+  =\begin{bmatrix}2\cdot 1&2\cdot 0\\2\cdot 3&2\cdot 2\end{bmatrix}
+  =\begin{bmatrix}2&0\\6&4\end{bmatrix}.
+\]
+
+\exercise{Compute $\;-2\begin{bmatrix}4\\0\\1\end{bmatrix}$.}
+         {Compute $\;-3\begin{bmatrix}2&-1\\0&4\end{bmatrix}$.}
+
+\section{Adding and subtracting vectors or matrices}
+
+To add two vectors, add the entries that line up. The two vectors must have the
+same number of entries.
+\[
+  \begin{bmatrix}3\\1\end{bmatrix}+\begin{bmatrix}1\\2\end{bmatrix}
+  =\begin{bmatrix}3+1\\1+2\end{bmatrix}
+  =\begin{bmatrix}4\\3\end{bmatrix}.
+\]
+Two matrices of the same shape add the same way, entry by entry:
+\[
+  \begin{bmatrix}1&2\\3&4\end{bmatrix}+\begin{bmatrix}5&0\\1&2\end{bmatrix}
+  =\begin{bmatrix}1+5&2+0\\3+1&4+2\end{bmatrix}
+  =\begin{bmatrix}6&2\\4&6\end{bmatrix}.
+\]
+
+To subtract, subtract the entries that line up (the same as adding the negative).
+\[
+  \begin{bmatrix}5\\2\end{bmatrix}-\begin{bmatrix}1\\3\end{bmatrix}
+  =\begin{bmatrix}5-1\\2-3\end{bmatrix}
+  =\begin{bmatrix}4\\-1\end{bmatrix},
+  \qquad
+  \begin{bmatrix}3&4\\5&2\end{bmatrix}-\begin{bmatrix}1&0\\2&1\end{bmatrix}
+  =\begin{bmatrix}3-1&4-0\\5-2&2-1\end{bmatrix}
+  =\begin{bmatrix}2&4\\3&1\end{bmatrix}.
+\]
+
+In two dimensions, adding vectors means following one and then the other:
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Stealth,scale=0.9,line cap=round]
+  \draw[help lines,black!12] (0,0) grid (4,3);
+  \draw[->,black!40] (-0.3,0)--(4.7,0) node[right,black!55,font=\footnotesize]{$x$};
+  \draw[->,black!40] (0,-0.3)--(0,3.7) node[above,black!55,font=\footnotesize]{$y$};
+  \foreach \t in {1,2,3,4} \draw[black!40] (\t,-0.07)--(\t,0.07) node[below=1pt,black!55,font=\footnotesize]{$\t$};
+  \foreach \t in {1,2,3} \draw[black!40] (-0.07,\t)--(0.07,\t) node[left=1pt,black!55,font=\footnotesize]{$\t$};
+  \draw[->,very thick,nnin]  (0,0)--(3,1) node[midway,below right]{$\vv{a}$};
+  \draw[->,very thick,nnout] (3,1)--(4,3) node[midway,right]{$\vv{b}$};
+  \draw[->,very thick,mthm]  (0,0)--(4,3) node[midway,above left]{$\vv{a}+\vv{b}$};
+  \fill[mthm] (4,3) circle (1.7pt);
+  \node[black,font=\footnotesize,anchor=south east] at (3.95,3.05) {$(4,3)$};
+\end{tikzpicture}
+\caption{Start at the origin, walk along $\vv{a}$, then walk along $\vv{b}$. Where
+you land is $\vv{a}+\vv{b}$.}
+\end{figure}
+
+\exercise{Compute $\;\begin{bmatrix}1\\3\end{bmatrix}+\begin{bmatrix}5\\-2\end{bmatrix}$.}
+         {Compute $\;\begin{bmatrix}2&-1\\3&0\end{bmatrix}+\begin{bmatrix}1&4\\-2&5\end{bmatrix}$.}
+
+\exercise{Compute $\;\begin{bmatrix}7\\1\end{bmatrix}-\begin{bmatrix}2\\4\end{bmatrix}$.}
+         {Compute $\;\begin{bmatrix}5&2\\1&6\end{bmatrix}-\begin{bmatrix}3&4\\0&8\end{bmatrix}$.}
+
+\section{The dot product}
+
+The dot product takes two vectors with the same number of entries and gives back
+a single number: multiply the entries that line up, then add the results.
+
+For $\vv{a},\vv{b}\in\R^{d}$:
+\[
+  \vv{a}=\begin{bmatrix}a_1\\a_2\\\vdots\\a_d\end{bmatrix}\qquad
+  \vv{b}=\begin{bmatrix}b_1\\b_2\\\vdots\\b_d\end{bmatrix}\qquad
+  \vv{a}\cdot\vv{b}=a_1b_1+a_2b_2+\cdots+a_db_d.
+\]
+For example:
+\[
+  \begin{bmatrix}1\\2\end{bmatrix}\cdot\begin{bmatrix}3\\4\end{bmatrix}
+  =(1)(3)+(2)(4)=3+8=11.
+\]
+
+\begin{application}
+The dot product squeezes two lists into a single number, and that number is
+everywhere in machine learning. A prediction is the dot product of the inputs with
+a list of learned weights. It also measures how aligned two vectors are. And it is
+the basic step inside matrix multiplication and every layer of a neural network, so
+the model sheets later build directly on it.
+\end{application}
+
+\exercise{Compute $\;\begin{bmatrix}2\\5\\1\end{bmatrix}\cdot\begin{bmatrix}3\\0\\4\end{bmatrix}$.}
+         {Compute $\;\begin{bmatrix}3\\-2\\4\\1\end{bmatrix}\cdot\begin{bmatrix}1\\5\\-1\\2\end{bmatrix}$.}
+
+\exercise{Compute $\;\begin{bmatrix}1\\1\\1\end{bmatrix}\cdot\begin{bmatrix}4\\5\\6\end{bmatrix}$.}
+         {Compute $\;\begin{bmatrix}2\\-3\\1\end{bmatrix}\cdot\begin{bmatrix}-1\\2\\5\end{bmatrix}$.}
+
+\section{Length and distance}
+
+The dot product of a vector with \emph{itself} gives the sum of its squared
+entries. The square root of that is the vector's \textbf{length}, written
+$\norm{\vv{a}}$.
+\[
+  \norm{\vv{a}}=\sqrt{\vv{a}\cdot\vv{a}}=\sqrt{a_1^2+a_2^2+\cdots+a_d^2}.
+\]
+In two dimensions this is just the Pythagorean theorem:
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Stealth,scale=0.9,line cap=round]
+  \draw[help lines,black!12] (0,0) grid (3,2);
+  \draw[->,black!40] (-0.3,0)--(3.9,0) node[right,black!55,font=\footnotesize]{$x$};
+  \draw[->,black!40] (0,-0.3)--(0,2.9) node[above,black!55,font=\footnotesize]{$y$};
+  \foreach \t in {1,2,3} \draw[black!40] (\t,-0.07)--(\t,0.07) node[below=1pt,black!55,font=\footnotesize]{$\t$};
+  \foreach \t in {1,2} \draw[black!40] (-0.07,\t)--(0.07,\t) node[left=1pt,black!55,font=\footnotesize]{$\t$};
+  \draw[black!50] (0,0)--(3,0)--(3,2);
+  \draw[black!55] (2.78,0)--(2.78,0.22)--(3,0.22);
+  \draw[->,very thick,nnin] (0,0)--(3,2) node[midway,above left]{$\norm{\vv{a}}$};
+  \fill[nnin] (3,2) circle (1.7pt);
+  \node[black,font=\footnotesize,anchor=south east] at (2.95,2.05) {$(3,2)$};
+\end{tikzpicture}
+\caption{The vector $\vv{a}=\begin{bmatrix}3\\2\end{bmatrix}$ is the long side of
+a right triangle with legs $3$ and $2$, so $\norm{\vv{a}}=\sqrt{3^2+2^2}=\sqrt{13}$.}
+\end{figure}
+
+The \textbf{distance} between two points is the length of their difference,
+$\norm{\vv{a}-\vv{b}}$: subtract to get the vector from one point to the other,
+then take its length.
+
+\exercise{Find the length of $\begin{bmatrix}6\\8\end{bmatrix}$.}
+         {Find the length of $\begin{bmatrix}2\\3\\6\end{bmatrix}$.}
+
+\exercise{Find the distance between $\begin{bmatrix}1\\2\end{bmatrix}$ and $\begin{bmatrix}4\\6\end{bmatrix}$.}
+         {Find the distance between $\begin{bmatrix}1\\1\\1\end{bmatrix}$ and $\begin{bmatrix}2\\3\\3\end{bmatrix}$.}
+
+\section{Multiplying a matrix by a vector}
+
+To multiply a matrix by a vector, take the dot product of each row of the matrix
+with the vector. Each row gives one number, so a matrix with two rows gives a
+vector with two entries. The number of columns in the matrix must match the
+number of entries in the vector, so the dot products line up.
+\[
+  \begin{bmatrix}\textcolor{nnin}{2}&\textcolor{nnin}{5}&\textcolor{nnin}{1}\\[2pt]
+                 \textcolor{nnout}{0}&\textcolor{nnout}{3}&\textcolor{nnout}{4}\end{bmatrix}
+  \begin{bmatrix}1\\2\\1\end{bmatrix}
+  =\begin{bmatrix}\textcolor{nnin}{2\cdot 1+5\cdot 2+1\cdot 1}\\[2pt]
+                  \textcolor{nnout}{0\cdot 1+3\cdot 2+4\cdot 1}\end{bmatrix}
+  =\begin{bmatrix}\textcolor{nnin}{13}\\\textcolor{nnout}{10}\end{bmatrix}.
+\]
+
+\exercise{Compute $\;\begin{bmatrix}1&2\\3&4\end{bmatrix}\begin{bmatrix}5\\6\end{bmatrix}$.}
+         {Compute $\;\begin{bmatrix}1&0&2\\3&1&0\end{bmatrix}\begin{bmatrix}2\\4\\1\end{bmatrix}$.}
+
+\section{Matrices as functions that move points}
+
+Multiplying a matrix by a vector turns one point into another point. So a matrix
+is a \textbf{function}: feed it a point, get a new point back. Multiplying by a
+matrix moves every point in space to a new place.
+
+Doubling everything:
+\[
+  \begin{bmatrix}2&0\\0&2\end{bmatrix}\begin{bmatrix}1\\1\end{bmatrix}
+  =\begin{bmatrix}2\cdot 1+0\cdot 1\\0\cdot 1+2\cdot 1\end{bmatrix}
+  =\begin{bmatrix}2\\2\end{bmatrix}
+\]
+sends the point $\begin{bmatrix}1\\1\end{bmatrix}$ to $\begin{bmatrix}2\\2\end{bmatrix}$: it pushes every point
+twice as far from the origin.
+
+A quarter turn:
+\[
+  \begin{bmatrix}0&-1\\1&0\end{bmatrix}\begin{bmatrix}1\\0\end{bmatrix}
+  =\begin{bmatrix}0\cdot 1+(-1)\cdot 0\\1\cdot 1+0\cdot 0\end{bmatrix}
+  =\begin{bmatrix}0\\1\end{bmatrix}
+\]
+sends $\begin{bmatrix}1\\0\end{bmatrix}$ to $\begin{bmatrix}0\\1\end{bmatrix}$: it spins every point a quarter turn
+around the origin.
+
+A matrix can stretch, spin, and flip space, but it always keeps straight lines
+straight and leaves the origin fixed. A function with that property is called
+\textbf{linear}.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Stealth,scale=0.95,line cap=round]
+  \begin{scope}
+    \draw[->,black!40] (-0.3,0)--(1.8,0) node[right,black!55,font=\footnotesize]{$x$};
+    \draw[->,black!40] (0,-0.3)--(0,1.8) node[above,black!55,font=\footnotesize]{$y$};
+    \draw[black!40] (1,-0.06)--(1,0.06) node[below=1pt,black!55,font=\footnotesize]{$1$};
+    \draw[black!40] (-0.06,1)--(0.06,1) node[left=1pt,black!55,font=\footnotesize]{$1$};
+    \draw[nnin,very thick,fill=nnin!10] (0,0)--(1,0)--(1,1)--(0,1)--cycle;
+    \node[black!60,font=\footnotesize] at (0.85,-0.55) {before};
+  \end{scope}
+  \node[font=\footnotesize] at (2.95,1.1) {$\begin{bmatrix}1&1\\0&1\end{bmatrix}$};
+  \draw[->,very thick,black!55] (2.35,0.55)--(3.55,0.55);
+  \begin{scope}[xshift=4.3cm]
+    \draw[->,black!40] (-0.3,0)--(2.8,0) node[right,black!55,font=\footnotesize]{$x$};
+    \draw[->,black!40] (0,-0.3)--(0,1.8) node[above,black!55,font=\footnotesize]{$y$};
+    \foreach \t in {1,2} \draw[black!40] (\t,-0.06)--(\t,0.06) node[below=1pt,black!55,font=\footnotesize]{$\t$};
+    \draw[black!40] (-0.06,1)--(0.06,1) node[left=1pt,black!55,font=\footnotesize]{$1$};
+    \draw[nnout,very thick,fill=nnout!10] (0,0)--(1,0)--(2,1)--(1,1)--cycle;
+    \node[black!60,font=\footnotesize] at (1.2,-0.55) {after};
+  \end{scope}
+\end{tikzpicture}
+\caption{The matrix $\begin{bmatrix}1&1\\0&1\end{bmatrix}$ turns the unit square
+(left) into the slanted parallelogram (right): it slides the top edge sideways
+while keeping every edge straight. That straight-line-preserving property is what
+\textbf{linear} means.}
+\end{figure}
+
+\exercise{What point does $\begin{bmatrix}3&0\\0&1\end{bmatrix}$ send $\begin{bmatrix}2\\5\end{bmatrix}$ to?}
+         {What point does the shear $\begin{bmatrix}1&1\\0&1\end{bmatrix}$ send $\begin{bmatrix}2\\3\end{bmatrix}$ to?}
+
+\exercise{What point does $\begin{bmatrix}0&1\\1&0\end{bmatrix}$ send $\begin{bmatrix}4\\9\end{bmatrix}$ to?}
+         {What point does the quarter turn $\begin{bmatrix}0&-1\\1&0\end{bmatrix}$ send $\begin{bmatrix}3\\2\end{bmatrix}$ to?}
+
+\section{Multiplying two matrices}
+
+This is the trickiest operation on the sheet, so here are two ways to picture the
+same rule. The entry in row $i$, column $j$ of the answer is the dot product of
+row $i$ of the first matrix with column $j$ of the second.
+
+\textbf{Way 1 (dot products).} Each answer entry is one dot product: a row from
+the first matrix with a column from the second.
+
+\textbf{Way 2 (row by column).} Slide along a row of the first matrix and down a
+column of the second at the same time, multiply each pair you meet, and add them.
+The answer has one row for every row of the first matrix and one column for every
+column of the second.
+
+The number of columns in the first matrix must match the number of rows in the
+second, so the pairs line up. Coloring by row of the first matrix:
+\[
+  \begin{bmatrix}\textcolor{nnin}{1}&\textcolor{nnin}{2}\\
+                 \textcolor{nnout}{0}&\textcolor{nnout}{1}\end{bmatrix}
+  \begin{bmatrix}3&1\\2&4\end{bmatrix}
+  =\begin{bmatrix}\textcolor{nnin}{1\cdot 3+2\cdot 2} & \textcolor{nnin}{1\cdot 1+2\cdot 4}\\
+                  \textcolor{nnout}{0\cdot 3+1\cdot 2} & \textcolor{nnout}{0\cdot 1+1\cdot 4}\end{bmatrix}
+  =\begin{bmatrix}\textcolor{nnin}{7}&\textcolor{nnin}{9}\\
+                  \textcolor{nnout}{2}&\textcolor{nnout}{4}\end{bmatrix}.
+\]
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[every node/.style={inner sep=2pt}]
+  \matrix (MA) [matrix of math nodes, left delimiter={[},right delimiter={]},
+                row sep=2pt,column sep=8pt] { 1 & 2 \\ 0 & 1 \\ };
+  \matrix (MB) [matrix of math nodes, right=0.9cm of MA, left delimiter={[},
+                right delimiter={]},row sep=2pt,column sep=8pt] { 3 & 1 \\ 2 & 4 \\ };
+  \node (eq) [right=0.45cm of MB] {$=$};
+  \matrix (MC) [matrix of math nodes, right=0.45cm of eq, left delimiter={[},
+                right delimiter={]},row sep=2pt,column sep=8pt] { 7 & 9 \\ 2 & 4 \\ };
+  \begin{scope}[on background layer]
+    \node[rounded corners,fill=nnin!22, fit=(MA-1-1)(MA-1-2)] {};
+    \node[rounded corners,fill=nnout!22,fit=(MB-1-1)(MB-2-1)] {};
+    \node[rounded corners,fill=mthm!25, fit=(MC-1-1)] {};
+  \end{scope}
+\end{tikzpicture}
+\caption{Row $1$ of the first matrix (blue) dotted with column $1$ of the second
+(teal) gives the top-left entry (purple): $1\cdot 3+2\cdot 2=7$.}
+\end{figure}
+
+Multiplying in the other order usually gives a different answer:
+\[
+  \mat{A}\mat{B}=\begin{bmatrix}1&2\\0&1\end{bmatrix}\begin{bmatrix}1&0\\1&1\end{bmatrix}
+  =\begin{bmatrix}1\cdot 1+2\cdot 1&1\cdot 0+2\cdot 1\\0\cdot 1+1\cdot 1&0\cdot 0+1\cdot 1\end{bmatrix}
+  =\begin{bmatrix}3&2\\1&1\end{bmatrix},
+\]
+\[
+  \mat{B}\mat{A}=\begin{bmatrix}1&0\\1&1\end{bmatrix}\begin{bmatrix}1&2\\0&1\end{bmatrix}
+  =\begin{bmatrix}1\cdot 1+0\cdot 0&1\cdot 2+0\cdot 1\\1\cdot 1+1\cdot 0&1\cdot 2+1\cdot 1\end{bmatrix}
+  =\begin{bmatrix}1&2\\1&3\end{bmatrix}.
+\]
+
+\exercise{Compute $\;\begin{bmatrix}2&0\\1&3\end{bmatrix}\begin{bmatrix}1&4\\2&1\end{bmatrix}$.}
+         {Compute $\;\begin{bmatrix}2&1\\1&3\end{bmatrix}\begin{bmatrix}1&2\\4&0\end{bmatrix}$.}
+
+\section{The transpose and its connection to the dot product}
+
+The transpose turns a matrix's rows into columns. In other words, it is reflected across a 45 degree line starting at the first entry. We write it with a small
+$\top$. The $2$ by $3$ matrix below becomes a $3$ by $2$ matrix:
+\[
+  \begin{bmatrix}1&2&3\\4&5&6\end{bmatrix}\T=\begin{bmatrix}1&4\\2&5\\3&6\end{bmatrix}.
+\]
+This connects back to the dot product: writing a vector $\vv{a}$ as a row (that
+is, $\vv{a}\T$) and multiplying by $\vv{b}$ is exactly the dot product,
+$\vv{a}\T\vv{b}=\vv{a}\cdot\vv{b}$. For example, with $\vv{a}=\begin{bmatrix}2\\3\end{bmatrix}$
+and $\vv{b}=\begin{bmatrix}4\\5\end{bmatrix}$:
+\[
+  \vv{a}\T\vv{b}=\begin{bmatrix}2&3\end{bmatrix}\begin{bmatrix}4\\5\end{bmatrix}
+  =2\cdot 4+3\cdot 5=23=\vv{a}\cdot\vv{b}.
+\]
+
+\exercise{Write down the transpose of $\begin{bmatrix}2&0&1\\3&3&5\end{bmatrix}$.}
+         {Write down the transpose of $\begin{bmatrix}1&2&3\\4&5&6\\7&8&9\end{bmatrix}$.}
+
+\section{A matrix is made of vectors}
+
+The \textbf{columns} of a matrix are vectors standing side by side. Its
+\textbf{rows} are vectors lying on their sides, that is, transposed vectors.
+\[
+  \mat{A}=\begin{bmatrix}2&5&1\\0&3&4\end{bmatrix}
+\]
+has columns $\begin{bmatrix}2\\0\end{bmatrix}$, $\begin{bmatrix}5\\3\end{bmatrix}$,
+$\begin{bmatrix}1\\4\end{bmatrix}$, and its first row $\begin{bmatrix}2&5&1\end{bmatrix}$
+is the vector $\begin{bmatrix}2\\5\\1\end{bmatrix}$ transposed.
+
+You can also build a matrix by \textbf{stacking} vectors. Side by side as columns,
+$\begin{bmatrix}1\\2\end{bmatrix}$ and $\begin{bmatrix}3\\4\end{bmatrix}$ make
+$\begin{bmatrix}1&3\\2&4\end{bmatrix}$; stacked on top of each other as rows (each
+laid flat) they make $\begin{bmatrix}1&2\\3&4\end{bmatrix}$.
+
+\exercise{Write the two columns of $\begin{bmatrix}4&1\\2&5\end{bmatrix}$ as vectors.}
+         {Write the three columns of $\begin{bmatrix}1&2&3\\4&5&6\end{bmatrix}$ as vectors, and its first row as a transposed vector.}
+
+\exercise{Stack $\begin{bmatrix}3\\1\end{bmatrix}$ and $\begin{bmatrix}0\\2\end{bmatrix}$ side by side as the columns of a matrix.}
+         {Stack $\begin{bmatrix}2\\5\end{bmatrix}$ and $\begin{bmatrix}1\\3\end{bmatrix}$ on top of each other as the rows of a matrix.}
+
+\section{The identity matrix and the inverse}
+
+The \textbf{identity matrix} $\mat{I}$ has $1$s down the diagonal and $0$s
+everywhere else. Multiplying by it changes nothing:
+\[
+  \mat{I}=\begin{bmatrix}1&0\\0&1\end{bmatrix},\qquad
+  \mat{I}\begin{bmatrix}x_1\\x_2\end{bmatrix}=\begin{bmatrix}x_1\\x_2\end{bmatrix}.
+\]
+
+The \textbf{inverse} of a matrix $\mat{A}$, written $\mat{A}\inv$, is the matrix
+that undoes it: $\mat{A}\inv\mat{A}=\mat{I}$. Only square matrices can have one
+(and not even all of those do). For a $2$ by $2$ matrix there is a direct recipe:
+\[
+  \begin{bmatrix}a&b\\c&d\end{bmatrix}\inv
+  =\frac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}.
+\]
+The number $ad-bc$ decides everything: if it comes out $0$, the recipe divides by
+zero, which is the sign that the matrix has no inverse.
+For example, with $\begin{bmatrix}2&1\\1&1\end{bmatrix}$ we have $ad-bc=2\cdot 1-1\cdot 1=1$, so
+\[
+  \begin{bmatrix}2&1\\1&1\end{bmatrix}\inv=\frac{1}{1}\begin{bmatrix}1&-1\\-1&2\end{bmatrix}=\begin{bmatrix}1&-1\\-1&2\end{bmatrix},
+  \qquad\text{check: }
+  \begin{bmatrix}2&1\\1&1\end{bmatrix}\begin{bmatrix}1&-1\\-1&2\end{bmatrix}
+  =\begin{bmatrix}1&0\\0&1\end{bmatrix}.
+\]
+
+\exercise{Use the recipe to find the inverse of $\begin{bmatrix}3&1\\2&1\end{bmatrix}$, then multiply to check you get $\mat{I}$.}
+         {Use the recipe to find the inverse of $\begin{bmatrix}3&1\\4&2\end{bmatrix}$ (here $ad-bc=2$, so expect fractions).}
+
+\section{Doing one transformation after another}
+
+Multiplying two matrices means doing one transformation after another. If you
+apply $\mat{B}$ to a point and then apply $\mat{A}$ to the result, that is
+$\mat{A}(\mat{B}\vv{x})$, and it equals $(\mat{A}\mat{B})\vv{x}$. So $\mat{A}\mat{B}$
+is the single matrix that does $\mat{B}$ first, then $\mat{A}$. The order reads
+right to left: in $\mat{A}\mat{B}$, $\mat{B}$ happens first.
+
+When you transpose or invert a product, the order flips:
+\[
+  (\mat{A}\mat{B})\T=\mat{B}\T\mat{A}\T,\qquad
+  (\mat{A}\mat{B})\inv=\mat{B}\inv\mat{A}\inv.
+\]
+For example, with $\mat{A}=\begin{bmatrix}1&2\\0&1\end{bmatrix}$ and
+$\mat{B}=\begin{bmatrix}1&0\\1&1\end{bmatrix}$, $\mat{A}\mat{B}=\begin{bmatrix}3&2\\1&1\end{bmatrix}$,
+so $(\mat{A}\mat{B})\T=\begin{bmatrix}3&1\\2&1\end{bmatrix}$, which is exactly
+$\mat{B}\T\mat{A}\T$.
+
+\exercise{Apply $\mat{B}=\begin{bmatrix}0&1\\1&0\end{bmatrix}$ (it swaps the two entries) to $\begin{bmatrix}3\\1\end{bmatrix}$, then apply $\mat{A}=\begin{bmatrix}2&0\\0&1\end{bmatrix}$ to the result.}
+         {Apply $\mat{B}=\begin{bmatrix}1&1\\0&1\end{bmatrix}$ to $\begin{bmatrix}2\\3\end{bmatrix}$, then apply $\mat{A}=\begin{bmatrix}0&-1\\1&0\end{bmatrix}$ to the result.}
+
+\exercise{For $\mat{A}=\begin{bmatrix}1&0\\2&1\end{bmatrix}$ and $\mat{B}=\begin{bmatrix}1&3\\0&1\end{bmatrix}$, find $(\mat{A}\mat{B})\T$.}
+         {For $\mat{A}=\begin{bmatrix}2&1\\0&1\end{bmatrix}$ and $\mat{B}=\begin{bmatrix}1&2\\3&0\end{bmatrix}$, find $(\mat{A}\mat{B})\T$, and check it equals $\mat{B}\T\mat{A}\T$.}
+
+\section{Multiplying vectors and matrices entry by entry}
+
+Two vectors of the same size can be multiplied entry by entry, keeping the list
+(the \emph{elementwise} product, written $\odot$). Unlike the dot product, the
+results are not added up:
+\[
+  \begin{bmatrix}1\\2\\3\end{bmatrix}\odot\begin{bmatrix}4\\5\\6\end{bmatrix}
+  =\begin{bmatrix}4\\10\\18\end{bmatrix},
+  \qquad\text{while the dot product would be } 4+10+18=32.
+\]
+Two matrices of the same shape work the same way, entry by entry:
+\[
+  \begin{bmatrix}1&2\\3&4\end{bmatrix}\odot\begin{bmatrix}5&6\\7&8\end{bmatrix}
+  =\begin{bmatrix}1\cdot 5&2\cdot 6\\3\cdot 7&4\cdot 8\end{bmatrix}
+  =\begin{bmatrix}5&12\\21&32\end{bmatrix}.
+\]
+
+\exercise{Compute $\;\begin{bmatrix}2&1\\0&3\end{bmatrix}\odot\begin{bmatrix}4&5\\1&2\end{bmatrix}$.}
+         {Compute $\;\begin{bmatrix}2\\-3\\4\end{bmatrix}\odot\begin{bmatrix}5\\2\\-1\end{bmatrix}$, and compare it with the dot product of the same two vectors.}
+
+\section*{Answers}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+  \item \textbf{A:} $3$ rows, $2$ columns; $B_{31}=0$; $B_{22}=4$. \quad \textbf{B:} $3$ rows, $3$ columns; $C_{23}=9$; $C_{31}=2$.
+  \item \textbf{A:} $\R^{4}$. \quad \textbf{B:} $\R^{5}$.
+  \item \textbf{A:} $\begin{bmatrix}-8\\0\\-2\end{bmatrix}$. \quad \textbf{B:} $\begin{bmatrix}-6&3\\0&-12\end{bmatrix}$.
+  \item \textbf{A:} $\begin{bmatrix}6\\1\end{bmatrix}$. \quad \textbf{B:} $\begin{bmatrix}3&3\\1&5\end{bmatrix}$.
+  \item \textbf{A:} $\begin{bmatrix}5\\-3\end{bmatrix}$. \quad \textbf{B:} $\begin{bmatrix}2&-2\\1&-2\end{bmatrix}$.
+  \item \textbf{A:} $2\cdot 3+5\cdot 0+1\cdot 4=10$. \quad \textbf{B:} $3-10-4+2=-9$.
+  \item \textbf{A:} $1\cdot 4+1\cdot 5+1\cdot 6=15$. \quad \textbf{B:} $-2-6+5=-3$.
+  \item \textbf{A:} $\sqrt{6^2+8^2}=\sqrt{100}=10$. \quad \textbf{B:} $\sqrt{2^2+3^2+6^2}=\sqrt{49}=7$.
+  \item \textbf{A:} difference $\begin{bmatrix}-3\\-4\end{bmatrix}$, length $\sqrt{9+16}=5$. \quad \textbf{B:} difference $\begin{bmatrix}-1\\-2\\-2\end{bmatrix}$, length $\sqrt{1+4+4}=3$.
+  \item \textbf{A:} $\begin{bmatrix}17\\39\end{bmatrix}$. \quad \textbf{B:} $\begin{bmatrix}1\cdot 2+0\cdot 4+2\cdot 1\\3\cdot 2+1\cdot 4+0\cdot 1\end{bmatrix}=\begin{bmatrix}4\\10\end{bmatrix}$.
+  \item \textbf{A:} $\begin{bmatrix}6\\5\end{bmatrix}$. \quad \textbf{B:} $\begin{bmatrix}5\\3\end{bmatrix}$.
+  \item \textbf{A:} $\begin{bmatrix}9\\4\end{bmatrix}$. \quad \textbf{B:} $\begin{bmatrix}-2\\3\end{bmatrix}$.
+  \item \textbf{A:} $\begin{bmatrix}2&8\\7&7\end{bmatrix}$. \quad \textbf{B:} $\begin{bmatrix}6&4\\13&2\end{bmatrix}$.
+  \item \textbf{A:} $\begin{bmatrix}2&3\\0&3\\1&5\end{bmatrix}$. \quad \textbf{B:} $\begin{bmatrix}1&4&7\\2&5&8\\3&6&9\end{bmatrix}$.
+  \item \textbf{A:} columns $\begin{bmatrix}4\\2\end{bmatrix}$ and $\begin{bmatrix}1\\5\end{bmatrix}$. \quad \textbf{B:} columns $\begin{bmatrix}1\\4\end{bmatrix}$, $\begin{bmatrix}2\\5\end{bmatrix}$, $\begin{bmatrix}3\\6\end{bmatrix}$; first row $\begin{bmatrix}1\\2\\3\end{bmatrix}\T$.
+  \item \textbf{A:} $\begin{bmatrix}3&0\\1&2\end{bmatrix}$. \quad \textbf{B:} $\begin{bmatrix}2&5\\1&3\end{bmatrix}$.
+  \item \textbf{A:} $ad-bc=1$, inverse $\begin{bmatrix}1&-1\\-2&3\end{bmatrix}$. \quad \textbf{B:} $ad-bc=2$, inverse $\tfrac{1}{2}\begin{bmatrix}2&-1\\-4&3\end{bmatrix}=\begin{bmatrix}1&-\tfrac{1}{2}\\-2&\tfrac{3}{2}\end{bmatrix}$.
+  \item \textbf{A:} $\mat{B}$ swaps to $\begin{bmatrix}1\\3\end{bmatrix}$, then $\mat{A}$ gives $\begin{bmatrix}2\\3\end{bmatrix}$. \quad \textbf{B:} $\mat{B}$ gives $\begin{bmatrix}5\\3\end{bmatrix}$, then $\mat{A}$ gives $\begin{bmatrix}-3\\5\end{bmatrix}$.
+  \item \textbf{A:} $\mat{A}\mat{B}=\begin{bmatrix}1&3\\2&7\end{bmatrix}$, so $(\mat{A}\mat{B})\T=\begin{bmatrix}1&2\\3&7\end{bmatrix}$. \quad \textbf{B:} $\mat{A}\mat{B}=\begin{bmatrix}5&4\\3&0\end{bmatrix}$, so $(\mat{A}\mat{B})\T=\begin{bmatrix}5&3\\4&0\end{bmatrix}$.
+  \item \textbf{A:} $\begin{bmatrix}8&5\\0&6\end{bmatrix}$. \quad \textbf{B:} elementwise $\begin{bmatrix}10\\-6\\-4\end{bmatrix}$; the dot product is $10-6-4=0$.
+\end{enumerate}
+
+\end{document}

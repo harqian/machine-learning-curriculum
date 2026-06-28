@@ -1,0 +1,9 @@
+build/
+*.aux
+*.log
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# third-party reference material (Cathy's worksheets, sourced notes): local only
+refs/

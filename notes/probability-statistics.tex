@@ -1,0 +1,156 @@
+\documentclass[11pt]{mlnotes}
+
+% Exercises: each comes in two interchangeable versions, A and B (B is harder).
+\newcounter{exercise}
+\newcommand{\exercise}[2]{%
+  \par\smallskip\refstepcounter{exercise}%
+  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.A}}\quad #1\par
+  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.B}}\quad #2}
+
+\begin{document}
+
+\worksheethead{Machine Learning Foundations}{Probability and Statistics}%
+  {chance, averages, spread, and how two measurements move together}
+
+Each idea is shown once, then you practice it. \textbf{Every exercise comes in two
+versions, A and B; do whichever one you like.} Answers are at the back.
+
+\section{A little probability}
+
+The \textbf{probability} of something is a number from $0$ to $1$ that says how
+often it happens: $0$ means never, $1$ means always. When every outcome is equally
+likely,
+\[
+  \text{probability}=\frac{\text{number of ways it can happen}}{\text{total number of outcomes}}.
+\]
+Rolling one six-sided die:
+\[
+  \Prob(\text{roll a }4)=\frac{1}{6},\qquad
+  \Prob(\text{roll an even number})=\frac{3}{6}=\frac{1}{2}.
+\]
+
+\exercise{Rolling one die, what is the probability of rolling a $5$ or a $6$?}
+         {Rolling two dice, what is the probability that both show the same number? (There are $36$ equally likely outcomes.)}
+
+\section{The mean (average)}
+
+The \textbf{mean} of a list of numbers is the average: add them all up and divide
+by how many there are. We write it $\bar{x}$ (``x-bar'').
+\[
+  \bar{x}=\frac{x_1+x_2+\cdots+x_n}{n},\qquad
+  \text{for }[4,8,6]:\ \ \bar{x}=\frac{4+8+6}{3}=\frac{18}{3}=6.
+\]
+
+\exercise{Find the mean of $[10,2,4,8]$.}
+         {Find the mean of $[-2,4,1,5]$.}
+
+\section{Spread: variance and standard deviation}
+
+The mean tells you the center. The \textbf{variance} tells you how spread out the
+numbers are: it is the average of the squared distances from the mean. The
+\textbf{standard deviation} is its square root (back in the original units).
+\[
+  \text{variance}=\frac{(x_1-\bar{x})^2+\cdots+(x_n-\bar{x})^2}{n},\qquad
+  \text{standard deviation}=\sqrt{\text{variance}}.
+\]
+For $[2,2,6,6]$: the mean is $\bar{x}=4$, the distances from the mean are
+$-2,-2,2,2$, their squares are $4,4,4,4$, so
+\[
+  \text{variance}=\frac{4+4+4+4}{4}=4,\qquad \text{standard deviation}=\sqrt{4}=2.
+\]
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=0.9,line cap=round]
+  \draw[->,black!35] (-0.3,1)--(6.4,1);
+  \foreach \x in {2.6,2.8,3.0,3.2,3.4} \fill[nnin] (\x,1) circle (2.6pt);
+  \draw[mthm,thick] (3,0.72)--(3,1.28);
+  \node[mthm,font=\footnotesize,below] at (3,0.7) {mean};
+  \node[black!60,font=\footnotesize,right] at (4.2,1) {small spread};
+  \draw[->,black!35] (-0.3,-0.4)--(6.4,-0.4);
+  \foreach \x in {1.0,2.0,3.0,4.0,5.0} \fill[nnout] (\x,-0.4) circle (2.6pt);
+  \draw[mthm,thick] (3,-0.68)--(3,-0.12);
+  \node[black!60,font=\footnotesize,right] at (5.2,-0.4) {large spread};
+\end{tikzpicture}
+\caption{Both rows have the same mean (purple line). The top row sits close to it
+(small variance); the bottom row sits far from it (large variance).}
+\end{figure}
+
+\exercise{Find the mean, variance, and standard deviation of $[1,1,7,7]$.}
+         {Find the mean, variance, and standard deviation of $[2,4,6,8]$.}
+
+\section{Covariance: how two measurements move together}
+
+\textbf{Covariance} measures whether two paired measurements rise and fall
+together. For pairs $(x_1,y_1),\dots,(x_n,y_n)$, it is the average of the products
+of their distances from their own means:
+\[
+  \text{covariance}=\frac{(x_1-\bar{x})(y_1-\bar{y})+\cdots+(x_n-\bar{x})(y_n-\bar{y})}{n}.
+\]
+The \emph{sign} is what matters: positive means they move together (big $x$ with
+big $y$), negative means they move oppositely, near zero means no pattern.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=0.55,line cap=round]
+  \begin{scope}
+    \draw[->,black!35] (0,0)--(3.6,0) node[right,black!55,font=\footnotesize]{$x$};
+    \draw[->,black!35] (0,0)--(0,3.6) node[above,black!55,font=\footnotesize]{$y$};
+    \foreach \p in {(0.5,0.7),(1,1.2),(1.5,1.4),(2,2.1),(2.5,2.4),(3,2.9)} \fill[nnin] \p circle (3.2pt);
+    \node[font=\footnotesize] at (1.8,-0.8) {positive};
+  \end{scope}
+  \begin{scope}[xshift=5.3cm]
+    \draw[->,black!35] (0,0)--(3.6,0) node[right,black!55,font=\footnotesize]{$x$};
+    \draw[->,black!35] (0,0)--(0,3.6) node[above,black!55,font=\footnotesize]{$y$};
+    \foreach \p in {(0.5,2.9),(1,2.3),(1.5,2.1),(2,1.4),(2.5,1.1),(3,0.6)} \fill[nnout] \p circle (3.2pt);
+    \node[font=\footnotesize] at (1.8,-0.8) {negative};
+  \end{scope}
+  \begin{scope}[xshift=10.6cm]
+    \draw[->,black!35] (0,0)--(3.6,0) node[right,black!55,font=\footnotesize]{$x$};
+    \draw[->,black!35] (0,0)--(0,3.6) node[above,black!55,font=\footnotesize]{$y$};
+    \foreach \p in {(0.6,1.8),(1.2,0.8),(1.5,2.6),(2.1,1.3),(2.6,2.4),(2.9,0.9)} \fill[mthm] \p circle (3.2pt);
+    \node[font=\footnotesize] at (1.8,-0.8) {near zero};
+  \end{scope}
+\end{tikzpicture}
+\caption{Each dot is one $(x,y)$ pair. Left: as $x$ grows, $y$ grows (positive
+covariance). Middle: as $x$ grows, $y$ falls (negative). Right: no pattern.}
+\end{figure}
+
+For $(1,2),(2,4),(3,6)$: the means are $\bar{x}=2$ and $\bar{y}=4$, and the
+products of the distances are $(-1)(-2)=2$, $(0)(0)=0$, $(1)(2)=2$, so the
+covariance is $\frac{2+0+2}{3}=\frac{4}{3}$, which is positive: $x$ and $y$ move
+together.
+
+Dividing the covariance by both standard deviations rescales it to a number
+between $-1$ and $1$, called the \textbf{correlation}: $+1$ is a perfect upward
+line, $-1$ a perfect downward line, $0$ no straight-line relationship.
+
+\exercise{Find the covariance of $(1,5),(2,3),(3,1)$. Is it positive or negative?}
+         {Find the covariance of $(2,1),(4,2),(6,3)$. Is it positive or negative?}
+
+\section{The covariance matrix}
+
+When you measure several features at once, the \textbf{covariance matrix} collects
+the covariance of every pair into one grid. The entry in row $i$, column $j$ is the
+covariance between feature $i$ and feature $j$. The diagonal holds each feature's
+covariance with itself, which is just its variance. The matrix is symmetric,
+because the covariance of $i$ with $j$ is the same as $j$ with $i$.
+
+For two features $x$ and $y$ with $\Var(x)=4$, $\Var(y)=9$, and covariance $2$:
+\[
+  \begin{bmatrix}\Var(x) & \Cov(x,y)\\[2pt] \Cov(x,y) & \Var(y)\end{bmatrix}
+  =\begin{bmatrix}4 & 2\\ 2 & 9\end{bmatrix}.
+\]
+
+\exercise{Write the covariance matrix for two features with $\Var(a)=5$, $\Var(b)=3$, and covariance $-1$.}
+         {Write the $3\times 3$ covariance matrix for three features with $\Var(a)=4$, $\Var(b)=9$, $\Var(c)=1$, $\Cov(a,b)=2$, $\Cov(a,c)=0$, $\Cov(b,c)=-3$.}
+
+\section*{Answers}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+  \item \textbf{A:} $\frac{2}{6}=\frac{1}{3}$. \quad \textbf{B:} the doubles are $(1,1),\dots,(6,6)$, so $\frac{6}{36}=\frac{1}{6}$.
+  \item \textbf{A:} $\frac{10+2+4+8}{4}=\frac{24}{4}=6$. \quad \textbf{B:} $\frac{-2+4+1+5}{4}=\frac{8}{4}=2$.
+  \item \textbf{A:} mean $4$, squares $9,9,9,9$, variance $\frac{36}{4}=9$, standard deviation $3$. \quad \textbf{B:} mean $5$, distances $-3,-1,1,3$, squares $9,1,1,9$, variance $\frac{20}{4}=5$, standard deviation $\sqrt{5}$.
+  \item \textbf{A:} products $-2,0,-2$; covariance $-\frac{4}{3}$, negative. \quad \textbf{B:} $\bar{x}=4$, $\bar{y}=2$; products $(-2)(-1)=2$, $0$, $(2)(1)=2$; covariance $\frac{4}{3}$, positive.
+  \item \textbf{A:} $\begin{bmatrix}5 & -1\\ -1 & 3\end{bmatrix}$. \quad \textbf{B:} $\begin{bmatrix}4 & 2 & 0\\ 2 & 9 & -3\\ 0 & -3 & 1\end{bmatrix}$.
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,189 @@
+\documentclass[11pt]{mlnotes}
+
+% Exercises: each comes in two interchangeable versions, A and B (B is harder).
+\newcounter{exercise}
+\newcommand{\exercise}[2]{%
+  \par\smallskip\refstepcounter{exercise}%
+  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.A}}\quad #1\par
+  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.B}}\quad #2}
+
+\begin{document}
+
+\worksheethead{Machine Learning Foundations}{Other Useful Operations}%
+  {extras that show up later: a few special functions, and a few more matrix moves}
+
+A grab-bag of operations you will meet in the model sheets. Each is shown once,
+then you practice it. \textbf{Every exercise comes in two versions, A and B; do
+whichever one you like.} Answers are at the back.
+
+\section{The exponential function and the logarithm}
+
+The \textbf{exponential function} $e^x$ raises the fixed number $e\approx 2.718$ to
+the power $x$. It is always positive and grows very fast, and $e^0=1$. The
+\textbf{logarithm} (written $\ln$) is its inverse: it undoes the exponential, so
+$\ln(e^x)=x$. Where $e^x$ shoots up, $\ln$ pulls big numbers back down.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[width=8.5cm,height=6cm,axis lines=middle,xlabel={$x$},ylabel={$y$},
+   xmin=-3,xmax=3,ymin=-3,ymax=3,xtick={-2,-1,1,2},ytick={-2,-1,1,2},
+   grid=both,grid style={black!10},xticklabel style={font=\footnotesize},
+   yticklabel style={font=\footnotesize},clip=false]
+  \addplot[very thick,nnin,domain=-3:1.1,samples=70]{exp(x)};
+  \addplot[very thick,nnout,domain=0.06:3,samples=70]{ln(x)};
+  \addplot[black!35,dashed,domain=-2.8:2.8]{x};
+  \node[nnin,font=\footnotesize,anchor=west]  at (axis cs:0.55,2.55){$e^x$};
+  \node[nnout,font=\footnotesize,anchor=west] at (axis cs:2.05,0.95){$\ln x$};
+  \node[black!45,font=\footnotesize] at (axis cs:2.4,2.0){$y=x$};
+\end{axis}
+\end{tikzpicture}
+\caption{$e^x$ (blue) and $\ln x$ (teal) are mirror images across the dashed line
+$y=x$, because each undoes the other.}
+\end{figure}
+
+\exercise{Is $e^x$ ever equal to $0$ or negative?}
+         {What is $\ln(1)$? What is $\ln(e)$?}
+
+\section{The sigmoid function}
+
+The \textbf{sigmoid} $\sigma(x)=\dfrac{1}{1+e^{-x}}$ squashes any number into the
+range between $0$ and $1$: large positive inputs give nearly $1$, large negative
+inputs give nearly $0$, and $0$ gives exactly $\tfrac12$.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[width=9cm,height=4.8cm,axis lines=middle,xlabel={$x$},ylabel={$\sigma(x)$},
+   xmin=-6.5,xmax=6.5,ymin=-0.15,ymax=1.2,xtick={-6,-4,-2,2,4,6},ytick={0.5,1},
+   grid=both,grid style={black!10},xticklabel style={font=\footnotesize},
+   yticklabel style={font=\footnotesize},clip=false]
+  \addplot[black!30,dashed,domain=-6:6]{1};
+  \addplot[very thick,nnin,domain=-6:6,samples=90]{1/(1+exp(-x))};
+\end{axis}
+\end{tikzpicture}
+\caption{The sigmoid never leaves the band between $0$ and $1$ (top dashed line),
+crossing $\tfrac12$ at $x=0$.}
+\end{figure}
+
+\exercise{Compute $\sigma(0)$.}
+         {As $x$ grows very large and positive, what number does $\sigma(x)$ approach? And as $x$ grows very large and negative?}
+
+\section{The ReLU function}
+
+\textbf{ReLU} (rectified linear unit) is $\relu(x)=\max(0,x)$: it leaves positive
+numbers alone and turns every negative number into $0$.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[width=7.5cm,height=4.6cm,axis lines=middle,xlabel={$x$},ylabel={$\relu(x)$},
+   xmin=-3.2,xmax=3.2,ymin=-0.4,ymax=3.2,xtick={-2,-1,1,2,3},ytick={1,2,3},
+   grid=both,grid style={black!10},xticklabel style={font=\footnotesize},
+   yticklabel style={font=\footnotesize},clip=false]
+  \addplot[very thick,nnin] coordinates {(-3,0) (0,0) (3,3)};
+\end{axis}
+\end{tikzpicture}
+\caption{$\relu$ is flat at $0$ for negative inputs, then rises as a straight line
+for positive inputs.}
+\end{figure}
+
+\exercise{Compute $\relu(-2)$ and $\relu(5)$.}
+         {Compute $\relu(-4)+\relu(3)+\relu(-1)+\relu(6)$.}
+
+\section{The softmax function}
+
+\textbf{Softmax} turns a list of numbers into positive numbers that add up to $1$.
+Each output is $e$ raised to that number, divided by the total:
+\[
+  \softmax([z_1,\dots,z_n])_i=\frac{e^{z_i}}{e^{z_1}+\cdots+e^{z_n}}.
+\]
+The largest input gets the largest share. For $[0,0]$, each $e^0=1$, so the total
+is $2$ and
+\[
+  \softmax([0,0])=\left[\tfrac{1}{2},\tfrac{1}{2}\right].
+\]
+
+\exercise{Compute $\softmax([0,0,0])$.}
+         {Compute $\softmax([1,0])$ (leave your answer in terms of $e$).}
+
+\section{Trace}
+
+The \textbf{trace} of a square matrix is the sum of its diagonal entries.
+\[
+  \tr\begin{bmatrix}\textcolor{nnin}{1}&2\\3&\textcolor{nnin}{4}\end{bmatrix}
+  =\textcolor{nnin}{1}+\textcolor{nnin}{4}=5.
+\]
+
+\exercise{Find $\tr\begin{bmatrix}\textcolor{nnin}{2}&0&1\\0&\textcolor{nnin}{5}&0\\1&0&\textcolor{nnin}{3}\end{bmatrix}$.}
+         {Find $\tr\begin{bmatrix}1&2&3\\4&5&6\\7&8&9\end{bmatrix}$.}
+
+\section{Determinant}
+
+The \textbf{determinant} of a $2$ by $2$ matrix $\begin{bmatrix}a&b\\c&d\end{bmatrix}$
+is $ad-bc$. If it is $0$, the matrix has no inverse. It also tells how much the
+matrix's transformation stretches or shrinks area.
+\[
+  \det\begin{bmatrix}2&1\\1&1\end{bmatrix}=2\cdot 1-1\cdot 1=1.
+\]
+
+The ``stretches area'' part is easiest to see. A matrix sends the unit square (a
+square with area $1$) to a new shape; the area of that new shape is the
+determinant.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[scale=0.85,line cap=round]
+  \draw[help lines,black!12] (0,0) grid (3,2);
+  \draw[->,black!40] (-0.3,0)--(3.7,0) node[right,black!55,font=\footnotesize]{$x$};
+  \draw[->,black!40] (0,-0.3)--(0,2.5) node[above,black!55,font=\footnotesize]{$y$};
+  \foreach \t in {1,2,3} \draw[black!40] (\t,-0.07)--(\t,0.07) node[below=1pt,black!55,font=\footnotesize]{$\t$};
+  \foreach \t in {1,2} \draw[black!40] (-0.07,\t)--(0.07,\t) node[left=1pt,black!55,font=\footnotesize]{$\t$};
+  \draw[nnin,very thick,fill=nnin!8] (0,0)--(3,0)--(3,2)--(0,2)--cycle;
+  \node[nnin,font=\footnotesize] at (2.0,1.4) {area $=6$};
+  \draw[black!55,dashed,fill=black!12] (0,0)--(1,0)--(1,1)--(0,1)--cycle;
+  \node[black!65,font=\footnotesize] at (0.5,0.5) {area $1$};
+\end{tikzpicture}
+\caption{The matrix $\begin{bmatrix}3&0\\0&2\end{bmatrix}$ stretches the dashed unit
+square (area $1$) into the blue rectangle, whose area is $6$, exactly the
+determinant $3\cdot 2-0\cdot 0=6$.}
+\end{figure}
+
+\exercise{Find $\det\begin{bmatrix}3&2\\1&4\end{bmatrix}$.}
+         {Find $\det\begin{bmatrix}5&3\\2&-1\end{bmatrix}$.}
+
+\section{Diagonal matrices}
+
+A \textbf{diagonal matrix} has nonzero entries only on the diagonal. Multiplying a
+vector by one scales each entry on its own.
+\[
+  \begin{bmatrix}2&0\\0&3\end{bmatrix}\begin{bmatrix}4\\5\end{bmatrix}
+  =\begin{bmatrix}2\cdot 4\\3\cdot 5\end{bmatrix}=\begin{bmatrix}8\\15\end{bmatrix}.
+\]
+
+\exercise{Compute $\begin{bmatrix}5&0\\0&2\end{bmatrix}\begin{bmatrix}3\\4\end{bmatrix}$.}
+         {Compute $\begin{bmatrix}3&0&0\\0&2&0\\0&0&5\end{bmatrix}\begin{bmatrix}1\\4\\2\end{bmatrix}$.}
+
+\section{Symmetric matrices}
+
+A \textbf{symmetric matrix} equals its own transpose, $\mat{A}=\mat{A}\T$: it is a
+mirror image across the diagonal, so the entry in row $i$, column $j$ equals the
+entry in row $j$, column $i$.
+\[
+  \begin{bmatrix}1&2\\2&5\end{bmatrix}\text{ is symmetric},\qquad
+  \begin{bmatrix}1&2\\3&5\end{bmatrix}\text{ is not }(2\neq 3).
+\]
+
+\exercise{Is $\begin{bmatrix}4&7\\7&1\end{bmatrix}$ symmetric?}
+         {Is $\begin{bmatrix}2&1&4\\1&5&0\\4&1&3\end{bmatrix}$ symmetric?}
+
+\section*{Answers}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+  \item \textbf{A:} No: $e^x$ is always positive. \quad \textbf{B:} $\ln(1)=0$ and $\ln(e)=1$.
+  \item \textbf{A:} $\sigma(0)=\frac{1}{1+1}=\frac{1}{2}$. \quad \textbf{B:} it approaches $1$ (large positive) and approaches $0$ (large negative).
+  \item \textbf{A:} $\relu(-2)=0$, $\relu(5)=5$. \quad \textbf{B:} $0+3+0+6=9$.
+  \item \textbf{A:} each $e^0=1$, total $3$, so $\left[\tfrac{1}{3},\tfrac{1}{3},\tfrac{1}{3}\right]$. \quad \textbf{B:} $\left[\tfrac{e}{e+1},\tfrac{1}{e+1}\right]\approx[0.73,\,0.27]$.
+  \item \textbf{A:} $2+5+3=10$. \quad \textbf{B:} $1+5+9=15$.
+  \item \textbf{A:} $3\cdot 4-2\cdot 1=10$. \quad \textbf{B:} $5\cdot(-1)-3\cdot 2=-11$.
+  \item \textbf{A:} $\begin{bmatrix}15\\8\end{bmatrix}$. \quad \textbf{B:} $\begin{bmatrix}3\\8\\10\end{bmatrix}$.
+  \item \textbf{A:} Yes ($7=7$). \quad \textbf{B:} No: entry $(2,3)=0$ but $(3,2)=1$, so it is not symmetric.
+\end{enumerate}
+
+\end{document}

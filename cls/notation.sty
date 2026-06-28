@@ -1,0 +1,71 @@
+% notation.sty -- SINGLE SOURCE OF TRUTH for all math notation.
+% Change a convention here once; every notes/pset/test doc updates.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{notation}[2026/06/27 ML notation macros]
+\RequirePackage{amsmath,amssymb,mathtools,bm}
+
+% ---- number sets ----
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\C}{\mathbb{C}}
+
+% ---- vectors / matrices  (THE CONVENTION) ----
+% scalar  : plain italic        x
+% vector  : bold lowercase      \vv{x}
+% matrix  : bold UPPERCASE      \mat{A}
+% estimate: hat                 \est{x}
+% unit    : hat over bold       \uv{x}
+% greek vec (mathbf fails on greek): \bvec{\mu}
+\newcommand{\vv}[1]{\mathbf{#1}}
+\newcommand{\mat}[1]{\mathbf{#1}}
+\newcommand{\est}[1]{\hat{#1}}
+\newcommand{\uv}[1]{\hat{\mathbf{#1}}}
+\newcommand{\bvec}[1]{\bm{#1}}
+\newcommand{\ind}{\mathbf{1}}        % indicator
+
+% ---- transpose / inverse ----
+\newcommand{\T}{^{\top}}
+\newcommand{\inv}{^{-1}}
+\newcommand{\pinv}{^{+}}
+
+% ---- auto-sizing delimiters (use \norm*{...} to force \left\right) ----
+\DeclarePairedDelimiter{\abs}{\lvert}{\rvert}
+\DeclarePairedDelimiter{\norm}{\lVert}{\rVert}
+\DeclarePairedDelimiter{\setb}{\{}{\}}
+\DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\DeclarePairedDelimiterX{\inner}[2]{\langle}{\rangle}{#1,#2}
+
+% ---- probability / statistics ----
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Cor}{Cor}
+\newcommand{\given}{\mid}
+\newcommand{\dist}{\sim}
+\newcommand{\indep}{\perp\!\!\!\perp}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+% ---- calculus / optimization ----
+\newcommand{\grad}{\nabla}
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}          % differential
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\dydx}[2]{\frac{\dd #1}{\dd #2}}
+
+% ---- ML / linear-algebra operators ----
+\DeclareMathOperator{\softmax}{softmax}
+\DeclareMathOperator{\relu}{ReLU}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+
+% ---- semantic shortcuts ----
+\newcommand{\defeq}{\vcentcolon=}
+\newcommand{\loss}{\mathcal{L}}
+\newcommand{\dataset}{\mathcal{D}}
+\newcommand{\hypclass}{\mathcal{H}}
