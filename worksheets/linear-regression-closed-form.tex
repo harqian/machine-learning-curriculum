@@ -1,0 +1,167 @@
+\documentclass[11pt]{mlnotes}
+
+% Exercises: auto-numbered; answers collected at the back.
+\newcounter{exercise}
+\newcommand{\exercise}[1]{%
+  \par\smallskip\refstepcounter{exercise}%
+  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.}}\quad #1}
+
+\begin{document}
+
+\worksheethead{}{Linear Regression}{}
+
+\section{Fitting a line to sleep and grades}
+
+Three students each averaged a different amount of sleep across the semester. For
+each one, $x$ is the average hours of sleep across the semester and $y$ is the
+grade, on a $0$ to $4$ scale:
+\[
+  (x,y):\quad (4,3),\quad (5,2),\quad (6,4).
+\]
+A line is a rule $\est{y}=w_1+w_2\,x$: it turns average hours of sleep into a
+predicted grade. The two numbers $w_1$ and $w_2$ are the \textbf{weights}: $w_1$ is
+where the line starts (its height at $x=0$) and $w_2$ is its slope (grade points per
+hour of average sleep). For each student, the line's guess $\est{y}$ is the
+\textbf{prediction}, and prediction minus actual grade is the \textbf{error}. We
+want the line whose errors are smallest overall, measured by the \textbf{total
+squared error}: square every error, then add. Squaring is a choice, not a law: we
+use it because it makes every error count as positive and leads to clean math (a
+formula we can solve), not because it is the only way to measure total error.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=10cm, height=6.6cm,
+  xlabel={average hours of sleep across the semester}, ylabel={grade},
+  xmin=0, xmax=7, ymin=0, ymax=4.5,
+  xtick={0,1,2,3,4,5,6,7}, ytick={0,1,2,3,4},
+  grid=both, grid style={line width=.1pt, draw=gray!25},
+  axis lines=left, clip=false,
+]
+  \addplot[blue, thick, domain=0:7, samples=2] {0.5+0.5*x};
+  \draw[orange, dashed, thick] (axis cs:4,3) -- (axis cs:4,2.5);
+  \draw[orange, dashed, thick] (axis cs:5,2) -- (axis cs:5,3);
+  \draw[orange, dashed, thick] (axis cs:6,4) -- (axis cs:6,3.5);
+  \fill[orange] (axis cs:4,3) circle (2.2pt);
+  \fill[orange] (axis cs:5,2) circle (2.2pt);
+  \fill[orange] (axis cs:6,4) circle (2.2pt);
+  \node[anchor=south east] at (axis cs:4,3) {\scriptsize $(4,3)$};
+  \node[anchor=north east] at (axis cs:5,2) {\scriptsize $(5,2)$};
+  \node[anchor=south east] at (axis cs:6,4) {\scriptsize $(6,4)$};
+  \node[blue, anchor=south west] at (axis cs:2.3,1.7) {\scriptsize a line};
+  \node[orange, anchor=west] at (axis cs:5.1,2.5) {\scriptsize error};
+\end{axis}
+\end{tikzpicture}
+\end{figure}
+
+Try the flat guess $\est{y}=3$ (predict a grade of $3$ for everyone, so $w_1=3$ and
+$w_2=0$: sleep is ignored).
+
+\exercise{Using $\est{y}=3$, write the prediction $\est{y}$ at $x=4$, at $x=5$, and at $x=6$.}
+\workspace[2cm]
+
+\exercise{For that same guess, find the three errors (prediction minus actual grade).}
+\workspace[2.4cm]
+
+\exercise{Square the three errors and add them to get the total squared error of the guess $\est{y}=3$.}
+\workspace[2.4cm]
+
+\section{Writing the whole thing with matrices}
+
+Stacking the students into a grid lets us handle all three at once. Put the sleep
+hours in the \textbf{data matrix} $\mat{X}$ (one row per student), the weights in
+$\vv{w}$, and the actual grades in $\vv{y}$:
+\[
+  \mat{X}=\begin{bmatrix}1&4\\1&5\\1&6\end{bmatrix},\qquad
+  \vv{w}=\begin{bmatrix}w_1\\w_2\end{bmatrix},\qquad
+  \vv{y}=\begin{bmatrix}3\\2\\4\end{bmatrix}.
+\]
+The first column of $\mat{X}$ is all $1$s. That column is there so the
+multiplication picks up $w_1$: a row $\begin{bmatrix}1&x\end{bmatrix}$ dotted with
+$\vv{w}$ gives $1\cdot w_1+x\cdot w_2=w_1+w_2x$, which is the prediction. So
+$\mat{X}\vv{w}$ is the whole list of predictions at once.
+
+\exercise{Multiply $\mat{X}\vv{w}$ with $\vv{w}=\begin{bmatrix}3\\0\end{bmatrix}$ (the guess $\est{y}=3$). Check the three entries match your predictions from Exercise 1.}
+\workspace[2.8cm]
+
+\exercise{The \textbf{error vector} is $\mat{X}\vv{w}-\vv{y}$. Write it out for that same $\vv{w}=\begin{bmatrix}3\\0\end{bmatrix}$.}
+\workspace[2.6cm]
+
+\exercise{The total squared error is the squared length of the error vector, $(\mat{X}\vv{w}-\vv{y})\T(\mat{X}\vv{w}-\vv{y})$. Compute it for that error vector and check it matches Exercise 3. (Hint: the squared length is the dot product of the vector with itself.)}
+\workspace[2.6cm]
+
+\section{Rewriting the error into a shape we can minimize}
+
+Call the total squared error $E(\vv{w})=(\mat{X}\vv{w}-\vv{y})\T(\mat{X}\vv{w}-\vv{y})$.
+Multiply it out the way $(a-b)(a-b)=a\,a-a\,b-b\,a+b\,b$ works, keeping the
+transposes in place:
+\[
+  E(\vv{w})=(\mat{X}\vv{w})\T(\mat{X}\vv{w})-(\mat{X}\vv{w})\T\vv{y}-\vv{y}\T(\mat{X}\vv{w})+\vv{y}\T\vv{y}.
+\]
+Now clean up each piece with facts you already know:
+\begin{itemize}
+  \item A product flips order under a transpose, so $(\mat{X}\vv{w})\T=\vv{w}\T\mat{X}\T$. The first piece becomes $\vv{w}\T\mat{X}\T\mat{X}\vv{w}$.
+  \item The two middle pieces are each a single number, and a number equals its own transpose, so $(\mat{X}\vv{w})\T\vv{y}=\vv{y}\T\mat{X}\vv{w}$. They are equal, and together they make $-2\,(\mat{X}\T\vv{y})\T\vv{w}$.
+  \item The last piece $\vv{y}\T\vv{y}$ has no $\vv{w}$ in it, so it is a constant.
+\end{itemize}
+Putting those together:
+\[
+  E(\vv{w})=\vv{w}\T(\mat{X}\T\mat{X})\,\vv{w}\;-\;2\,(\mat{X}\T\vv{y})\T\vv{w}\;+\;\text{constant}.
+\]
+\exercise{Using the order-flip rule, show that $(\mat{X}\T\mat{X})\T$ is again $\mat{X}\T\mat{X}$ (that is, $\mat{X}\T\mat{X}$ is symmetric).}
+\workspace[2.4cm]
+
+\section{Setting the gradient to zero}
+
+The lowest total squared error sits at the flat point of this bowl-shaped error
+(it curves upward in every direction), where the gradient is the zero vector.
+
+\exercise{Take the gradient $\gradwrt{w}E(\vv{w})$, set it to the zero vector, and solve for $\vv{w}$, ending with $\vv{w}$ alone on one side. (Hint: $\mat{X}\T\mat{X}$ is symmetric by Exercise 7; after setting the gradient to zero, cancel the $2$s and undo $\mat{X}\T\mat{X}$ with its inverse.)}
+\workspace[4.5cm]
+
+\section{Plugging in the sleep numbers}
+
+Now find the best-fit weights $\vv{w}$ for the three students step by step. Here
+$\mat{X}=\begin{bmatrix}1&4\\1&5\\1&6\end{bmatrix}$ and
+$\vv{y}=\begin{bmatrix}3\\2\\4\end{bmatrix}$.
+
+\exercise{Compute $\mat{X}\T\mat{X}$ (a $2$ by $2$ matrix).}
+\workspace[3cm]
+
+\exercise{Compute $\mat{X}\T\vv{y}$ (a $2$-entry vector).}
+\workspace[2.6cm]
+
+\exercise{Find $(\mat{X}\T\mat{X})\inv$ with the $2$ by $2$ recipe, then multiply it by $\mat{X}\T\vv{y}$ to get $\vv{w}$. (Hint: the recipe is $\frac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$.)}
+\workspace[3.6cm]
+
+\exercise{Write the best-fit line $\est{y}=w_1+w_2x$ with the weights you just found. Then compute its total squared error and compare it to the flat guess $\est{y}=3$ from Exercise 3.}
+\workspace[3cm]
+
+\section{Challenges}
+
+\exercise{\emph{(a line through the origin)} Suppose the line has no starting height, just a slope: $\est{y}=w\,x$. Then $\mat{X}$ is a single column $\begin{bmatrix}x_1\\x_2\\x_3\end{bmatrix}$ and $w$ is one number. Show the closed form becomes $w=\dfrac{x_1y_1+x_2y_2+x_3y_3}{x_1^2+x_2^2+x_3^2}$.}
+\workspace[3.2cm]
+
+\exercise{\emph{(the leftover errors)} At the best $\vv{w}$, the gradient being zero says $\mat{X}\T(\mat{X}\vv{w}-\vv{y})=\vv{0}$. In words, the error vector's dot product with each column of $\mat{X}$ is $0$. Check this directly for your best-fit error vector from Exercise 12.}
+\workspace[3cm]
+
+\section*{Answers}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+  \item $\est{y}=3,\;3,\;3$ at $x=4,5,6$ (the guess ignores $x$).
+  \item Errors (prediction minus actual): $3-3=0$, $\;3-2=1$, $\;3-4=-1$.
+  \item $0^2+1^2+(-1)^2=0+1+1=2$.
+  \item $\mat{X}\vv{w}=\begin{bmatrix}3+0\\3+0\\3+0\end{bmatrix}=\begin{bmatrix}3\\3\\3\end{bmatrix}$, matching Exercise 1.
+  \item $\mat{X}\vv{w}-\vv{y}=\begin{bmatrix}3\\3\\3\end{bmatrix}-\begin{bmatrix}3\\2\\4\end{bmatrix}=\begin{bmatrix}0\\1\\-1\end{bmatrix}$.
+  \item $0^2+1^2+(-1)^2=2$, matching Exercise 3.
+  \item $(\mat{X}\T\mat{X})\T=\mat{X}\T(\mat{X}\T)\T=\mat{X}\T\mat{X}$ (the order flips and the double transpose $(\mat{X}\T)\T$ returns $\mat{X}$), so it equals itself: symmetric.
+  \item $\gradwrt{w}E=(\mat{X}\T\mat{X}+(\mat{X}\T\mat{X})\T)\vv{w}-2\,\mat{X}\T\vv{y}=2\,\mat{X}\T\mat{X}\vv{w}-2\,\mat{X}\T\vv{y}$ (using $\mat{X}\T\mat{X}$ symmetric). Setting it to $\vv{0}$: $2\,\mat{X}\T\mat{X}\vv{w}=2\,\mat{X}\T\vv{y}\Rightarrow \mat{X}\T\mat{X}\vv{w}=\mat{X}\T\vv{y}\Rightarrow \vv{w}=(\mat{X}\T\mat{X})\inv\mat{X}\T\vv{y}$. This is the \textbf{closed-form solution}; the middle equation $\mat{X}\T\mat{X}\vv{w}=\mat{X}\T\vv{y}$ is the \textbf{normal equation}.
+  \item $\mat{X}\T\mat{X}=\begin{bmatrix}1&1&1\\4&5&6\end{bmatrix}\begin{bmatrix}1&4\\1&5\\1&6\end{bmatrix}=\begin{bmatrix}3&15\\15&77\end{bmatrix}$.
+  \item $\mat{X}\T\vv{y}=\begin{bmatrix}1&1&1\\4&5&6\end{bmatrix}\begin{bmatrix}3\\2\\4\end{bmatrix}=\begin{bmatrix}3+2+4\\12+10+24\end{bmatrix}=\begin{bmatrix}9\\46\end{bmatrix}$.
+  \item $ad-bc=3\cdot 77-15\cdot 15=231-225=6$, so $(\mat{X}\T\mat{X})\inv=\frac{1}{6}\begin{bmatrix}77&-15\\-15&3\end{bmatrix}$. Then $\vv{w}=\frac{1}{6}\begin{bmatrix}77&-15\\-15&3\end{bmatrix}\begin{bmatrix}9\\46\end{bmatrix}=\frac{1}{6}\begin{bmatrix}693-690\\-135+138\end{bmatrix}=\frac{1}{6}\begin{bmatrix}3\\3\end{bmatrix}=\begin{bmatrix}1/2\\1/2\end{bmatrix}$.
+  \item $\est{y}=\tfrac12+\tfrac12x$. Predictions at $4,5,6$: $2.5,\;3,\;3.5$; errors $2.5-3=-0.5$, $3-2=1$, $3.5-4=-0.5$; total $(-0.5)^2+1^2+(-0.5)^2=0.25+1+0.25=1.5$. Smaller than the guess's $2$, so the sloped line fits better: each extra hour of average sleep is worth about half a grade point.
+  \item With one column, $\mat{X}\T\mat{X}=x_1^2+x_2^2+x_3^2$ (a single number) and $\mat{X}\T\vv{y}=x_1y_1+x_2y_2+x_3y_3$. Dividing gives $w=\dfrac{x_1y_1+x_2y_2+x_3y_3}{x_1^2+x_2^2+x_3^2}$.
+  \item Error vector $\begin{bmatrix}-0.5\\1\\-0.5\end{bmatrix}$. Dot with column one $\begin{bmatrix}1\\1\\1\end{bmatrix}$: $-0.5+1-0.5=0$. Dot with column two $\begin{bmatrix}4\\5\\6\end{bmatrix}$: $-2+5-3=0$. Both zero.
+\end{enumerate}
+
+\end{document}

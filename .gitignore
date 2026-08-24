@@ -7,3 +7,5 @@ build/
 
 # third-party reference material (Cathy's worksheets, sourced notes): local only
 refs/
+
+.DS_Store

@@ -14,6 +14,7 @@ abstractions can be specified e.g. instead of a grid with m rows and n columns i
 
 How to do the really good teaching
 A lot of simple, very very easy examples -> make students do worked examples that are also simple; illustrate interesting points (instead of saying those interesting points)
+- each exercise should ask exactly one thing; never bundle two asks into one question (e.g. "which vector is the only one with length 0? then find the length of [1 2 2]" is two questions, bad)
 
 we also should be very clear about what exactly the goal is. we want operational understanding of the operations and tiny algorithms needed to do ml. not the theorems and analysis proofs. not the deep intuitive understanding. thus we should prune heavily from what we are actually taeching, choose a small contained subset of lin alg; small containt subset of calc & vector calc, etc
 
@@ -36,6 +37,32 @@ vector with two entries." is pretty amazing, maybe also do that row by column mn
 - color code (for matrix mult there should be color coding)
 - diagrams / flow charts or anything
 - mooooore examples, simple examples, easy examples, tiny expamples, self contained no new info examples!!
+
+## distilled rules (from working sessions)
+
+**who is the student.** ground every call in the concrete end-user: "if you were a math 2 student (no precalc), what would you be unfamiliar with?" the weak-math student is the constant tie-breaker, not abstract completeness.
+
+**default to no.** demand justification for each inclusion. "why determinant?" "why random forest?" make every addition defend itself, then often cut it anyway. prefer filling gaps (used-but-not-taught, needed-but-skipped) over adding new comprehensive topics.
+
+**teach the picture, not the abstraction.** don't teach abstractions that are hard to feel; teach the concrete picture a beginner can hold. dropped "linear"/"linearity" entirely: a matrix is a map that moves points, and moves a whole set of points at once; matrix times matrix = applying that map to each column; tensors = keep stacking into new dimensions. pick the framing a beginner can picture, not the formally-correct term.
+
+**test each jargon word.** drop the jargon you don't need; keep the jargon that's already natural. "shear" out (just "matrix"); "rotation"/"quarter turn" kept. ask of each term: does the student need this word, or am i importing it out of habit?
+
+**never assert unverified; read the primary source.** reviewing from memory while sounding grounded is the cardinal sin ("you didn't actually read the sources themselves bro"). verify every figure and number by building and actually reading the rendered PDF; a clean compile is not a correct output.
+
+**show every intermediate step, even in linear algebra.** matrix add / subtract / multiply / inverse display the entry-by-entry arithmetic; never jump to the answer. transparency is not only for algebra-heavy work.
+
+**expand abstract rules into concrete numbers.** distributive / associative / scaling stated symbolically are opaque to new students; show both sides computed down to the same matrix.
+
+**the "harder" problem has to actually be harder.** with 2 warm-ups + 1 stretch, the stretch must escalate (2D -> 4D, integers -> fractions, scalar -> matrix, one point -> a whole set), not just be a third rep.
+
+**the worksheet must stand alone.** cut all filler: no encouragement, no "these pull together several ideas, take your time," no intro line explaining the format. a teacher supplies live context; the page should be as self-sufficient as possible. strip header cruft: title only, no course line, no subtitle. motivation gets quarantined in the intuition box, never scattered into the prose.
+
+**draw the operation, don't just compute it.** operations need graphics, not just worked numbers: show what a map does (doubling: square -> bigger square; rotation: a square spinning with a marked corner, drawn so an arrow turns into its transformed version, with the turn direction unmistakable). label figure corners with their vectors so the picture ties to the matrix columns. draw the mechanic itself: the row-meets-column "overlap" entry diagram, built as an intermediary (the row and the column shown on the result, with the overlap cell in a new color). beginners can't infer the picture; draw it whenever possible.
+
+**color, done right.** colors must be clearly distinguishable (blue vs teal was too close: use blue vs orange). color-code row by row in every matrix computation while students are new to it. and color must encode ONE operand: color only the entries of the colored thing (the rows); the shared operand (the vector, or the second matrix) stays black, so you can see it repeat and get dotted with each colored row. the black then reads as its own meaningful color. don't let a color bleed onto whatever number happens to sit next to it.
+
+**intuition box, not applications box.** after an operation's definition, give ONE line: the cool, accessible fact that shows why we care, written for someone who's never seen the operation (dot product = alignment: big when the vectors point the same way, zero at a right angle, negative when opposed). never ML-applications jargon (weights/layers are opaque to a beginner), never bullets, never "this is everywhere in ML." a vague tell is worse than nothing.
 
 use the things that are applicable from here:
 

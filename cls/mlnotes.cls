@@ -53,11 +53,9 @@
   {mlbox,colback=mlink!6,colframe=mlink,title={#1}}
 \newtcolorbox{warningbox}[1][Watch out]%
   {mlbox,colback=mwarn!6,colframe=mwarn,title={#1}}
-% applications panel: the single place where "why / where this is used" lives,
-% set apart from the pure-mechanics main text.
-\definecolor{mapp}{HTML}{00838F}
-\newtcolorbox{application}[1][Where it's used]%
-  {mlbox,colback=mapp!6,colframe=mapp,title={#1}}
+
+% ---- blank workspace gap for the student to do a problem in ----
+\newcommand{\workspace}[1][2.4cm]{\par\vspace{#1}}
 
 % ---- code listings: pure LaTeX, Overleaf-safe, NO shell-escape ----
 \RequirePackage{listings}
@@ -100,11 +98,10 @@
 \RequirePackage{illustrations}
 
 % ---- document head for a notes/worksheet ----
-% \worksheethead{course}{title}{subtitle or date}
+% \worksheethead{}{title}{}  -- only the title is shown (course line and subtitle
+% are intentionally dropped; args 1 and 3 are ignored, kept for call compatibility)
 \newcommand{\worksheethead}[3]{%
-  \noindent{\large\bfseries\color{mlink}#1}\par\vspace{0.1em}
-  {\Huge\bfseries #2}\par\vspace{0.35em}
-  {\large\color{black!55}#3}\par\vspace{0.5em}
+  {\Huge\bfseries #2}\par\vspace{0.5em}
   {\color{mlink}\rule{\linewidth}{1.2pt}}\par\vspace{0.8em}}
 
 % ---- boxed notation legend for the top of any document ----

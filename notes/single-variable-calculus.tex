@@ -1,52 +1,122 @@
 \documentclass[11pt]{mlnotes}
 
-% Exercises: each comes in two interchangeable versions, A and B (B is harder).
+% Exercises: auto-numbered; answers collected at the back.
 \newcounter{exercise}
-\newcommand{\exercise}[2]{%
+\newcommand{\exercise}[1]{%
   \par\smallskip\refstepcounter{exercise}%
-  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.A}}\quad #1\par
-  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.B}}\quad #2}
+  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.}}\quad #1}
 
 \begin{document}
 
-\worksheethead{Machine Learning Foundations}{Single-Variable Calculus}%
-  {the slope of a function, the rules for finding it, and using it to find high and low points}
+\worksheethead{}{Single-Variable Calculus}{}
 
-Each rule is shown once, then you practice it. \textbf{Every exercise comes in two
-versions, A and B; do whichever one you like.} Answers are at the back.
+\section{What is a "derivative", really?}
 
-\section{What a derivative is}
+The derivative of a function in one variable ($x$) with respect to that variable is written as $\dydx{f}{x}(x)$. Here $\dd x$ is an \textbf{infinitesimally small} change in the
+input $x$ (to define "infinitesimally" would take a lot of theory and it isn't even completely agreed upon today by rigorous mathematicians, so we will not). $\dd f$ is the matching change it causes in the output $f$. The derivative
+\[
+  \dydx{f}{x}(x)\ =\ \frac{\text{a tiny change in }f}{\text{a tiny change in }x}
+\]
+is their \textbf{ratio}: an infinitesimally small rise $\dd f$ over an infinitesimally small run $\dd x$.
 
-The \textbf{derivative} of a function is its \textbf{slope}: how fast the output
-changes as the input grows. We write it $f'(x)$ (read ``$f$ prime of $x$'').
+Note that this is the same idea as ``slope $=$ rise over run,'' just measured over a run so infinitely small that it is a point. 
 
-For a straight line the slope is the same everywhere, and it is just the number in
-front of $x$: the line $f(x)=2x+1$ has slope $2$ everywhere, so $f'(x)=2$.
+The derivative is itself a function of $x$, since the slope can be different at
+each $x$. So we can write it $\dydx{f}{x}(x)$ and plug in a value, exactly like
+$f(x)$.
 
-For a curve the slope changes from point to point. The derivative is a new
-function that tells you the slope at each input.
+\section{Derivatives of linear functions}
+
+For a linear function (aka a straight line) the slope is the same everywhere, and it is just the number in
+front of $x$: the line $f(x)=2x+1$ has slope $2$ everywhere, so $\dydx{f}{x}(x)=2$.
+(A tiny rise over a tiny run is still $2/1=2$, no matter how small the run.) If we
+plot that slope at every point, we get a flat line at height $2$.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}
-\begin{axis}[width=9.5cm,height=6.5cm,axis lines=middle,xlabel={$x$},ylabel={$f(x)$},
-   xmin=-1.3,xmax=2.7,ymin=-0.8,ymax=5.6,
-   xtick={-1,1,2},ytick={1,2,3,4,5},
+\begin{axis}[x=1cm,y=1cm,axis lines=middle,xlabel={$x$},ylabel={$f(x)$},
+   xmin=-2.4,xmax=2.7,ymin=-1.6,ymax=5.8,
+   xtick={-2,-1,1,2},ytick={-1,1,2,3,4,5},
    grid=both,grid style={black!10},
    xticklabel style={font=\footnotesize},yticklabel style={font=\footnotesize},clip=false]
-  \addplot[very thick,nnin,domain=-1.15:2.35,samples=90]{x^2};
-  \addplot[mthm,thick,domain=-0.1:2.0]{2*x-1};
-  \addplot[only marks,mark=*,mark size=2pt,black] coordinates {(1,1)};
-  \node[anchor=north west,black,font=\footnotesize] at (axis cs:1.08,0.95) {$(1,1)$};
-  \node[anchor=west,nnin] at (axis cs:1.5,4.7) {$f(x)=x^2$};
-  \node[anchor=west,mthm] at (axis cs:1.55,1.55) {slope $=2$};
+  \addplot[very thick,nnin,domain=-1.3:2.4,samples=2]{2*x+1};
+  % rise-over-run triangle: go right 1, up 2, so the slope is 2
+  \draw[mthm,thick] (axis cs:1,3) -- (axis cs:2,3)
+     node[midway,below,font=\footnotesize,black]{right $1$};
+  \draw[mthm,thick] (axis cs:2,3) -- (axis cs:2,5)
+     node[midway,right,font=\footnotesize,black]{up $2$};
+  \addplot[only marks,mark=*,mark size=1.7pt,black] coordinates {(1,3) (2,5)};
+  % the slope at every point: df/dx(x)=2, a flat line
+  \addplot[mthm,very thick,dashed,domain=-2.3:2.5,samples=2]{2};
+  \node[anchor=east,nnin] at (axis cs:-0.2,5.3) {$f(x)=2x+1$};
+  \node[anchor=west,mthm] at (axis cs:-2.3,2.6) {slope $\dydx{f}{x}(x)=2$};
 \end{axis}
 \end{tikzpicture}
-\caption{The curve $f(x)=x^2$ (blue) and its slope at $x=1$ (purple). The slope
-there is $2$. The rules below give this slope without any guessing.}
 \end{figure}
 
 \exercise{The line $f(x)=5x+2$ has the same slope everywhere. What is its derivative?}
-         {What is the derivative of the flat line $f(x)=7$?}
+\workspace[1.4cm]
+\exercise{What is the derivative of the line $f(x)=-3x+1$?}
+\workspace[1.4cm]
+\exercise{A flat, horizontal line $f(x)=7$ never rises or falls. What is its slope (its derivative) at every point?}
+\workspace[1.8cm]
+
+\section{Derivatives of non-linear functions}
+
+For anything that is \emph{not} a straight line, the slope changes from point to
+point. The derivative is a new function that gives the slope at each input.
+
+Take $f(x)=x^2$. Near the bottom the curve is nearly flat; the farther out you go,
+the steeper it gets. So there is no single slope: it is different at every point.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[x=1cm,y=1cm,axis lines=middle,xlabel={$x$},ylabel={$f(x)$},
+   xmin=-2.1,xmax=2.3,ymin=-1.3,ymax=3.6,
+   xtick={-2,-1,1,2},ytick={1,2,3},
+   grid=both,grid style={black!10},
+   xticklabel style={font=\footnotesize},yticklabel style={font=\footnotesize},clip=false]
+  \addplot[very thick,nnin,domain=-1.7:1.7,samples=100]{x^2};
+  % tangent lines showing the slope changes point to point
+  \draw[mthm,thick] (axis cs:-1.55,2.1) -- (axis cs:-0.45,-0.1);
+  \draw[mthm,thick] (axis cs:-0.6,0) -- (axis cs:0.6,0);
+  \draw[mthm,thick] (axis cs:0.45,-0.1) -- (axis cs:1.55,2.1);
+  \addplot[only marks,mark=*,mark size=1.7pt,black] coordinates {(-1,1) (0,0) (1,1)};
+  \node[anchor=west,nnin] at (axis cs:0.9,3.15) {$f(x)=x^2$};
+  \node[anchor=south east,mthm,font=\footnotesize] at (axis cs:-1.5,2.15) {sloping down};
+  \node[anchor=north,mthm,font=\footnotesize] at (axis cs:0,-0.35) {flat (slope $0$)};
+  \node[anchor=south west,mthm,font=\footnotesize] at (axis cs:1.5,2.15) {sloping up};
+\end{axis}
+\end{tikzpicture}
+\end{figure}
+
+\begin{intuition}
+Here is the reason why we would like our rises and runs to be infinitesimally small: for functions that are not a line, we need to zoom infinitely close into the point for it to become linear by which point we use rise over run.   
+\end{intuition}
+
+Here is a more complicated one, $f(x)=2x^2+x^3$. It bends more than a parabola and
+is even flat (slope $0$) in two different places.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[x=1cm,y=1cm,axis lines=middle,xlabel={$x$},ylabel={$f(x)$},
+   xmin=-2.6,xmax=1.7,ymin=-1.4,ymax=4.8,
+   xtick={-2,-1,1},ytick={1,2,3,4},
+   grid=both,grid style={black!10},
+   xticklabel style={font=\footnotesize},yticklabel style={font=\footnotesize},clip=false]
+  \addplot[very thick,nnin,domain=-2.25:1.2,samples=120]{2*x^2+x^3};
+  % the two flat spots (slope 0)
+  \draw[mthm,thick,dashed] (axis cs:-1.83,1.185) -- (axis cs:-0.83,1.185);
+  \draw[mthm,thick,dashed] (axis cs:-0.5,0) -- (axis cs:0.5,0);
+  \addplot[only marks,mark=*,mark size=1.7pt,black] coordinates {(-1.333,1.185) (0,0)};
+  \node[anchor=west,nnin] at (axis cs:-2.55,3.3) {$f(x)=2x^2+x^3$};
+  \node[anchor=south,mthm,font=\footnotesize] at (axis cs:-1.333,1.28) {flat};
+  \node[anchor=north,mthm,font=\footnotesize] at (axis cs:0,-0.18) {flat};
+\end{axis}
+\end{tikzpicture}
+\end{figure}
+
+Right now, you should be screaming "THEN HOW DO I TELL WHAT THE DERIVATIVE FUNCTION IS GIVEN ANY FUNCTION PLEASE TELL ME PLEASE I NEED IT". I'm glad you asked. Luckily, there are a couple of nice rules that can point us in the right direction.
 
 \section{The power rule}
 
@@ -63,10 +133,11 @@ So:
 its slope is $0$.)
 
 \exercise{Find the derivative of $x^5$.}
-         {Find the derivative of $x^4$, then its value at $x=2$.}
-
+\workspace[1.4cm]
 \exercise{Find the derivative of $x^7$.}
-         {Find the derivative of $x^{10}$.}
+\workspace[1.4cm]
+\exercise{Find the derivative of $x$ (think of it as $x^1$).}
+\workspace[1.6cm]
 
 \section{The constant-multiple, sum, and difference rules}
 
@@ -78,92 +149,176 @@ derivative of each piece and keep its sign.
 \]
 
 \exercise{Find the derivative of $4x^3-2x$.}
-         {Find the derivative of $5x^4-3x^2+7$.}
+\workspace[1.6cm]
+\exercise{Find the derivative of $5x^2+3x-7$.}
+\workspace[1.6cm]
+\exercise{Find the derivative of $x^4-3x^3+6x-9$.}
+\workspace[1.8cm]
 
 \section{The chain rule (for a function inside a function)}
 
-When one function sits \emph{inside} another, like $(\textcolor{nnout}{3x+1})^2$,
-this is the trickiest rule, so here are two ways to see the same thing.
+Say $f$ depends on $u$, and $u$ depends on $x$. For example
+$u=\textcolor{nnout}{3x+1}$ and $f=u^2$, which build $f=(\textcolor{nnout}{3x+1})^2$.
 
-\textbf{Way 1 (outside, then inside).} Treat the inside as a single blob. Take the
-derivative of the outside, then multiply by the derivative of the inside.
+A tiny change $\dd x$ nudges $u$ by a tiny amount $\dd u$, and that nudges $f$ by a
+tiny amount $\dd f$. Since every derivative is a real fraction of tiny changes, the
+two rates multiply:
 \[
-  (\textcolor{nnout}{3x+1})^2\ \longrightarrow\
-  \underbrace{2(\textcolor{nnout}{3x+1})}_{\text{outside}}\cdot
-  \underbrace{3}_{\text{inside}}\ =\ 6(\textcolor{nnout}{3x+1}).
+  \dydx{f}{x}(x)\ =\ \dydx{f}{u}(u)\cdot\dydx{u}{x}(x)
+  \ =\ \frac{\dd f}{\dd u}\cdot\frac{\dd u}{\dd x}.
+\]
+The tiny change $\dd u$ sits in a bottom and a top, so it cancels, exactly like
+$\frac{a}{b}\cdot\frac{b}{c}=\frac{a}{c}$. What is left is a tiny change in $f$ over
+a tiny change in $x$: which is $\dydx{f}{x}(x)$ again.
+
+So take the derivative of the outside times the derivative of the inside. For
+$f=u^2$ (so $\dydx{f}{u}(u)=2u$) and $u=\textcolor{nnout}{3x+1}$ (so
+$\dydx{u}{x}(x)=3$):
+\[
+  \dydx{f}{x}(x)\ =\ 2u\cdot 3\ =\ 6u\ =\ 6(\textcolor{nnout}{3x+1}).
 \]
 
-\textbf{Way 2 (rename the inside).} Let $u=\textcolor{nnout}{3x+1}$. Then the
-function is just $u^2$, whose derivative is $2u$; the inside $u$ has derivative
-$3$. Multiply them: $2u\cdot 3=6u=6(\textcolor{nnout}{3x+1})$.
+\begin{intuition}
+Composing functions multiplies their slopes: if the inside changes three times as fast and the outside two times as fast, the whole thing changes six times as fast.
+\end{intuition}
 
 \exercise{Find the derivative of $(2x+5)^2$.}
-         {Find the derivative of $(3x-1)^3$.}
-
+\workspace[1.8cm]
 \exercise{Find the derivative of $(x^2+1)^3$.}
-         {Find the derivative of $(x^3+2)^4$.}
+\workspace[1.8cm]
+\exercise{Find the derivative of $(3x^2-1)^4$.}
+\workspace[2cm]
 
 \section{The product rule}
 
 To take the derivative of two functions \emph{multiplied} together: derivative of
 the first times the second, plus the first times derivative of the second.
 \[
-  (f\cdot g)'=f'\,g+f\,g'.
+  \dydx{(f\cdot g)}{x}(x)\ =\ \dydx{f}{x}(x)\,g\ +\ f\,\dydx{g}{x}(x).
 \]
-For $x^2\cdot x^3$, with $f=x^2$ (so $f'=2x$) and $g=x^3$ (so $g'=3x^2$):
+For $x^2\cdot x^3$, with $f=x^2$ (so $\dydx{f}{x}(x)=2x$) and $g=x^3$ (so $\dydx{g}{x}(x)=3x^2$):
 \[
   (2x)(x^3)+(x^2)(3x^2)=2x^4+3x^4=5x^4.
 \]
 (Check: $x^2\cdot x^3=x^5$, and the power rule gives $5x^4$. Same answer.)
 
 \exercise{Find the derivative of $x(x+3)$.}
-         {Find the derivative of $x^2(2x+1)$.}
+\workspace[1.8cm]
+\exercise{Find the derivative of $x^2(x+1)$.}
+\workspace[1.8cm]
+\exercise{Find the derivative of $(x^2+1)(x^3)$.}
+\workspace[2cm]
 
-\section{Finding the highest and lowest points}
+\section{The quotient rule}
+
+Use the product rule with the chain rule on $\frac{1}{x},$ the quotient rule is a little bit silly.
+
+\section{Finding the lowest (or highest) point(s)}
 
 At the top of a hill or the bottom of a valley, a curve is momentarily
-\textbf{flat}: its slope, and so its derivative, is $0$. To find those points, set
-the derivative to $0$ and solve for $x$.
+\textbf{flat}: its slope, and so its derivative, is $0$. To find these
+\textbf{flat points}, set the derivative to $0$ and solve for $x$.
 \[
-  f(x)=x^2-4x+7,\qquad f'(x)=2x-4,\qquad 2x-4=0\ \Rightarrow\ 2x=4\ \Rightarrow\ x=2.
+  f(x)=x^2-4x+7,\qquad \dydx{f}{x}(x)=2x-4,\qquad 2x-4=0\ \Rightarrow\ 2x=4\ \Rightarrow\ x=2.
 \]
+There is one solution, so this curve has a single flat point, at $x=2$. A flat
+point is only a \emph{candidate}: it may be a \textbf{lowest point} (also called a
+\emph{minimum}) or a \textbf{highest point} (a \emph{maximum}). Which of the two
+it is takes one more check, the \textbf{second derivative} (the derivative of the
+derivative), which we leave for later. A flat point can also be lowest or highest
+only nearby, not across the whole curve.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}
-\begin{axis}[width=9.5cm,height=6.5cm,axis lines=middle,xlabel={$x$},ylabel={$f(x)$},
-   xmin=-0.5,xmax=4.5,ymin=-0.6,ymax=8.2,
+\begin{axis}[x=1cm,y=1cm,axis lines=middle,xlabel={$x$},ylabel={$f(x)$},
+   xmin=-0.5,xmax=4.7,ymin=-0.6,ymax=7.7,
    xtick={1,2,3,4},ytick={1,2,3,4,5,6,7},
    grid=both,grid style={black!10},
    xticklabel style={font=\footnotesize},yticklabel style={font=\footnotesize},clip=false]
   \addplot[very thick,nnin,domain=0:4,samples=90]{x^2-4*x+7};
   \addplot[mthm,thick,dashed,domain=0.5:3.5]{3};
   \addplot[only marks,mark=*,mark size=2pt,black] coordinates {(2,3)};
-  \node[anchor=south west,black,font=\footnotesize] at (axis cs:2.07,3.07) {$(2,3)$};
-  \node[anchor=west,nnin] at (axis cs:2.55,6.2) {$f(x)=x^2-4x+7$};
+  \node[anchor=north,black,font=\footnotesize] at (axis cs:2,2.82) {$(2,3)$};
+  \node[anchor=west,nnin] at (axis cs:0.8,7.3) {$f(x)=x^2-4x+7$};
 \end{axis}
 \end{tikzpicture}
-\caption{$f(x)=x^2-4x+7$ is lowest at $x=2$, where the curve is flat (slope $0$,
-shown dashed). Setting $f'(x)=2x-4=0$ finds exactly that $x$.}
+\caption{For this bowl-shaped curve, the flat point is also the lowest point.}
 \end{figure}
 
-\exercise{Find the value of $x$ where $f(x)=x^2-6x+10$ is lowest.}
-         {Find the value of $x$ where $f(x)=2x^2-12x+5$ is lowest.}
+\exercise{Find the $x$ where $f(x)=x^2-6x+10$ is flat.}
+\workspace[1.8cm]
+\exercise{Find the $x$ where $f(x)=x^2+2x$ is flat.}
+\workspace[1.8cm]
+\exercise{Find the $x$ where $f(x)=2x^2-8x+1$ is flat.}
+\workspace[2cm]
 
-\exercise{Find the value of $x$ where $f(x)=x^2+2x$ has slope $0$.}
-         {Find the value of $x$ where $f(x)=3x^2-6x$ has slope $0$.}
+\section{Derivatives of common functions}
+
+Polynomials are not the only functions you will meet. Here are the derivatives of
+the most common ones that are \emph{not} polynomials. You do not have to work these
+out; know them (or look them up here), and combine them with the rules from before.
+
+\textbf{The exponential $e^x$.} The fixed number $e\approx 2.718$ (a constant, like
+$\pi$) is special because $e^x$ is its \emph{own} derivative:
+\[
+  e^x\ \longrightarrow\ e^x.
+\]
+A general exponential $a^x$, with any fixed base $a$, is almost the same but picks
+up a factor of $\ln a$:
+\[
+  a^x\ \longrightarrow\ a^x\ln a,\qquad\text{so}\qquad 2^x\ \longrightarrow\ 2^x\ln 2.
+\]
+($e^x$ is the case $a=e$; since $\ln e=1$, the extra factor is just $1$.)
+
+\textbf{The natural logarithm $\ln x$.} It has a strikingly simple derivative:
+\[
+  \ln x\ \longrightarrow\ \frac{1}{x}.
+\]
+A logarithm to another base $b$ picks up an extra $\ln b$ on the bottom:
+\[
+  \log_b x\ \longrightarrow\ \frac{1}{x\ln b}.
+\]
+($\ln x$ is the case $b=e$, and again $\ln e=1$.)
+
+\textbf{Sine, cosine, and tangent.} Sine and cosine trade places when you
+differentiate, and cosine picks up a minus sign:
+\[
+  \sin x\ \longrightarrow\ \cos x,\qquad
+  \cos x\ \longrightarrow\ -\sin x,\qquad
+  \tan x\ \longrightarrow\ \frac{1}{\cos^2 x}.
+\]
+
+\exercise{Find the derivative of $e^x+x^3$.}
+\workspace[1.4cm]
+\exercise{Find the derivative of $\sin x-2\cos x$.}
+\workspace[1.6cm]
+\exercise{Find the derivative of $e^{5x}$ (use the chain rule).}
+\workspace[1.8cm]
 
 \section*{Answers}
 
 \begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
-  \item \textbf{A:} $5$ (the slope everywhere). \quad \textbf{B:} $0$ (a flat line has slope $0$).
-  \item \textbf{A:} $5x^4$. \quad \textbf{B:} $4x^3$, at $x=2$ it is $4\cdot 8=32$.
-  \item \textbf{A:} $7x^6$. \quad \textbf{B:} $10x^9$.
-  \item \textbf{A:} $12x^2-2$. \quad \textbf{B:} $20x^3-6x$.
-  \item \textbf{A:} $2(2x+5)\cdot 2=8x+20$. \quad \textbf{B:} $3(3x-1)^2\cdot 3=9(3x-1)^2$.
-  \item \textbf{A:} $3(x^2+1)^2\cdot 2x=6x(x^2+1)^2$. \quad \textbf{B:} $4(x^3+2)^3\cdot 3x^2=12x^2(x^3+2)^3$.
-  \item \textbf{A:} $1\cdot(x+3)+x\cdot 1=2x+3$. \quad \textbf{B:} $2x(2x+1)+x^2\cdot 2=6x^2+2x$.
-  \item \textbf{A:} $f'(x)=2x-6=0$, so $x=3$. \quad \textbf{B:} $f'(x)=4x-12=0$, so $x=3$.
-  \item \textbf{A:} $f'(x)=2x+2=0$, so $x=-1$. \quad \textbf{B:} $f'(x)=6x-6=0$, so $x=1$.
+  \item $5$ (the slope everywhere).
+  \item $-3$ (the slope everywhere).
+  \item $0$; a flat horizontal line never rises or falls, so its slope is $0$.
+  \item $5x^4$.
+  \item $7x^6$.
+  \item $x=x^1\to 1\cdot x^0=1$.
+  \item $12x^2-2$.
+  \item $10x+3$.
+  \item $4x^3-9x^2+6$.
+  \item $2(2x+5)\cdot 2=8x+20$.
+  \item $3(x^2+1)^2\cdot 2x=6x(x^2+1)^2$.
+  \item $4(3x^2-1)^3\cdot 6x=24x(3x^2-1)^3$.
+  \item $1\cdot(x+3)+x\cdot 1=2x+3$.
+  \item $2x(x+1)+x^2\cdot 1=3x^2+2x$.
+  \item $2x\cdot x^3+(x^2+1)\cdot 3x^2=5x^4+3x^2$.
+  \item $\dydx{f}{x}(x)=2x-6=0$, so $x=3$.
+  \item $\dydx{f}{x}(x)=2x+2=0$, so $x=-1$.
+  \item $\dydx{f}{x}(x)=4x-8=0$, so $x=2$.
+  \item $e^x+3x^2$.
+  \item $\cos x-2(-\sin x)=\cos x+2\sin x$.
+  \item $e^{5x}\cdot 5=5e^{5x}$ (outside $e^u\to e^u$, inside $5x\to 5$).
 \end{enumerate}
 
 \end{document}

@@ -1,20 +1,14 @@
 \documentclass[11pt]{mlnotes}
 
-% Exercises: each comes in two interchangeable versions, A and B (B is harder).
+% Exercises: auto-numbered; answers collected at the back.
 \newcounter{exercise}
-\newcommand{\exercise}[2]{%
+\newcommand{\exercise}[1]{%
   \par\smallskip\refstepcounter{exercise}%
-  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.A}}\quad #1\par
-  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.B}}\quad #2}
+  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.}}\quad #1}
 
 \begin{document}
 
-\worksheethead{Machine Learning Foundations}{Vector Calculus}%
-  {functions of several inputs: partial derivatives, the gradient, and finding low points}
-
-This sheet builds on single-variable calculus: same rules, now with more than one
-input. Each idea is shown once, then you practice it. \textbf{Every exercise comes
-in two versions, A and B; do whichever one you like.} Answers are at the back.
+\worksheethead{}{Vector Calculus}{}
 
 \section{Functions of several inputs}
 
@@ -25,7 +19,11 @@ inputs. To use it, replace each letter with its value.
 \]
 
 \exercise{For $f(x,y)=x^2+xy$, find $f(2,3)$.}
-         {For $f(x,y,z)=xy+yz+xz$, find $f(1,2,3)$.}
+\workspace[1.5cm]
+\exercise{For $f(x,y)=2x+3y$, find $f(1,4)$.}
+\workspace[1.5cm]
+\exercise{For $f(x,y,z)=x^2+yz$, find $f(2,1,3)$.}
+\workspace[1.7cm]
 
 \section{Partial derivatives}
 
@@ -39,7 +37,7 @@ Take $f(x,y)=x^2+xy+y^2$. Holding $y$ fixed, differentiate term by term in $x$:
   \pd{f}{x}:\quad
   \underbrace{x^2\to 2x}_{\text{power rule}}\ ,\quad
   \underbrace{xy\to y}_{y\text{ is a constant multiplier}}\ ,\quad
-  \underbrace{y^2\to 0}_{\text{no }x,\text{ so constant}}
+  \underbrace{y^2\to 0}_{y^2\text{ is product of two constants so is constant}}
   \quad\Longrightarrow\quad \pd{f}{x}=2x+y.
 \]
 Now hold $x$ fixed and differentiate in $y$:
@@ -49,57 +47,82 @@ Now hold $x$ fixed and differentiate in $y$:
 \]
 
 \exercise{For $f(x,y)=3x^2+2y$, find $\pd{f}{x}$.}
-         {For $f(x,y)=x^2y+y^3$, find $\pd{f}{x}$.}
-
+\workspace[1.5cm]
 \exercise{For the same $f(x,y)=3x^2+2y$, find $\pd{f}{y}$.}
-         {For the same $f(x,y)=x^2y+y^3$, find $\pd{f}{y}$.}
+\workspace[1.5cm]
+\exercise{For $f(x,y)=x^2y+y^3$, find $\pd{f}{y}$.}
+\workspace[1.8cm]
 
 \section{The gradient}
 
 The \textbf{gradient} of $f$ is the vector that stacks all of its partial
-derivatives. We write it $\grad f$.
+derivatives. We bundle the inputs into a single vector called $\vv{v}$; for the
+two inputs $x$ and $y$, $\vv{v}=\begin{bmatrix}x\\y\end{bmatrix}$. The gradient is taken \textbf{with respect
+to} that vector, written $\gradv f$, and we keep this label on every gradient so
+it is always clear which variables it is over. If $f$ is a function of $x$ and $y,$
 \[
-  \grad f=\begin{bmatrix}\pd{f}{x}\\[4pt]\pd{f}{y}\end{bmatrix}.
+  \gradv f=\begin{bmatrix}\pd{f}{x}\\[4pt]\pd{f}{y}\end{bmatrix}.
 \]
+If $f$ had three inputs $x,y,z$, then $\vv{u}=\begin{bmatrix}x\\y\\z\end{bmatrix}$
+and the gradient holds one entry per input,
+\[
+  \gradu f=\begin{bmatrix}\pd{f}{x}\\[4pt]\pd{f}{y}\\[4pt]\pd{f}{z}\end{bmatrix}.
+\]
+
 For $f(x,y)=x^2+xy+y^2$ we found the two partials above, so
 \[
-  \grad f=\begin{bmatrix}2x+y\\x+2y\end{bmatrix},\qquad
-  \text{at }(x,y)=(1,2):\quad
-  \grad f=\begin{bmatrix}2(1)+2\\1+2(2)\end{bmatrix}=\begin{bmatrix}4\\5\end{bmatrix}.
+  \gradv f=\begin{bmatrix}2x+y\\x+2y\end{bmatrix},\qquad
+  \text{at }\vv{v}=\begin{bmatrix}1\\1\end{bmatrix}:\quad
+  \gradv f=\begin{bmatrix}2(1)+1\\1+2(1)\end{bmatrix}=\begin{bmatrix}3\\3\end{bmatrix}.
 \]
 
 \begin{figure}[H]\centering
-\begin{tikzpicture}[>=Stealth,scale=1.05,line cap=round]
-  \draw[->,black!40] (-2.7,0)--(2.8,0) node[right,black!55,font=\footnotesize]{$x$};
-  \draw[->,black!40] (0,-2.7)--(0,2.8) node[above,black!55,font=\footnotesize]{$y$};
-  \foreach \t in {1,2}{
+\begin{tikzpicture}[>=Stealth,scale=1.0,line cap=round]
+  % faint integer gridlines so the arrow's run (3 right, 3 up) is countable
+  \foreach \g in {-2,-1,0,1,2,3,4}{
+    \draw[black!10] (\g,-2.4)--(\g,4.5);
+    \draw[black!10] (-2.4,\g)--(4.5,\g);}
+  \draw[->,black!40] (-2.6,0)--(4.8,0) node[right,black!55,font=\footnotesize]{$x$};
+  \draw[->,black!40] (0,-2.6)--(0,4.8) node[above,black!55,font=\footnotesize]{$y$};
+  \foreach \t in {1,2,3,4}{
     \draw[black!40] (\t,-0.06)--(\t,0.06) node[below=1pt,black!55,font=\footnotesize]{$\t$};
     \draw[black!40] (-0.06,\t)--(0.06,\t) node[left=1pt,black!55,font=\footnotesize]{$\t$};}
   \foreach \t in {-1,-2}{
     \draw[black!40] (\t,-0.06)--(\t,0.06);
     \draw[black!40] (-0.06,\t)--(0.06,\t);}
-  \foreach \r in {1,2} \draw[black!30] (0,0) circle (\r);
+  % level sets of x^2+xy+y^2: ellipses tilted with long axis along y=-x.
+  % semi-axes for level c: short = sqrt(2c/3) along (1,1), long = sqrt(2c) along (1,-1).
+  \draw[black!30,rotate=45] (0,0) ellipse[x radius=0.816cm, y radius=1.414cm]; % c=1
+  \draw[black!30,rotate=45] (0,0) ellipse[x radius=1.414cm, y radius=2.449cm]; % c=3
   \fill[black] (0,0) circle (1.4pt);
-  \node[black!70,font=\footnotesize] (lp) at (-1.55,-1.8) {lowest point $(0,0)$};
-  \draw[black!40] (lp.north east) -- (-0.07,-0.07);
-  \coordinate (P) at (1,1);
-  \fill[nnin] (P) circle (1.7pt);
-  \node[nnin,anchor=north west,font=\footnotesize] at (1.08,0.92) {$(1,1)$};
-  \draw[->,very thick,nnin] (P)--(1.78,1.78) node[above right]{$\grad f$};
+  % label each ellipse with the constant value f outputs everywhere on it
+  \node[black!70,font=\footnotesize,fill=white,inner sep=1.5pt] at (1,-1) {$f=1$};
+  \node[black!70,font=\footnotesize,fill=white,inner sep=1.5pt] at (1.732,-1.732) {$f=3$};
+  % gradient at (1,1) is (3,3): drawn true length, so its tip lands on the (4,4) grid crossing.
+  \draw[->,very thick,nnin] (1,1)--(4,4);
+  \node[nnin,anchor=east,font=\footnotesize] at (1.95,3.5) {$\gradv f=\begin{bmatrix}3\\3\end{bmatrix}$};
+  \fill[nnin] (1,1) circle (1.7pt);
+  \node[nnin,anchor=north,font=\footnotesize] at (1.28,0.86) {$\vv{v}=\begin{bmatrix}1\\1\end{bmatrix}$};
 \end{tikzpicture}
-\caption{Each circle is a set of inputs with the same output of
-$f(x,y)=x^2+y^2$. The gradient (blue) points straight uphill, away from the lowest
-point. At the lowest point itself the gradient is the zero vector.}
+\caption{Each ellipse is a set of inputs with the same output of $f(x,y)=x^2+xy+y^2$.}
 \end{figure}
 
-\exercise{For $f(x,y)=x^2+y^2$, find $\grad f$, then its value at $(3,1)$.}
-         {For $f(x,y)=x^2y$, find $\grad f$, then its value at $(1,3)$.}
+\begin{intuition}
+The gradient points in the direction the function climbs fastest; this should always be perpendicular (makes a 90 degree angle) with the contour lines because the contour lines are the direction in which the function changes the least.
+\end{intuition}
 
-\section{Finding the lowest (or highest) point}
+\exercise{For $f(x,y)=x^2+y^2$ with $\vv{v}=\begin{bmatrix}x\\y\end{bmatrix}$, find $\gradv f$, then its value at $\begin{bmatrix}3\\1\end{bmatrix}$.}
+\workspace[1.8cm]
+\exercise{For $f(x,y)=3x^2+4y^2$ with $\vv{v}=\begin{bmatrix}x\\y\end{bmatrix}$, find $\gradv f$.}
+\workspace[1.6cm]
+\exercise{For $f(x,y)=x^2y$ with $\vv{v}=\begin{bmatrix}x\\y\end{bmatrix}$, find $\gradv f$, then its value at $\begin{bmatrix}1\\2\end{bmatrix}$.}
+\workspace[1.8cm]
+
+\section{Finding the lowest (or highest) point(s)}
 
 Just like one variable, the lowest (or highest) point is where the function is
 flat. Now ``flat'' means flat in \emph{every} direction at once: every partial
-derivative is $0$, so the whole gradient is the zero vector. Set each partial to
+derivative is $0$, so the whole gradient $\gradv f$ is the zero vector $\vv{0}$. Set each partial to
 $0$ and solve.
 \[
   f(x,y)=x^2+y^2-2x-4y+5.
@@ -108,19 +131,33 @@ $0$ and solve.
   \pd{f}{x}=2x-2=0\ \Rightarrow\ 2x=2\ \Rightarrow\ x=1,\qquad
   \pd{f}{y}=2y-4=0\ \Rightarrow\ 2y=4\ \Rightarrow\ y=2.
 \]
-So the lowest point is at $(x,y)=(1,2)$.
+There is one solution, so a single flat point, $\vv{v}=\begin{bmatrix}1\\2\end{bmatrix}$. As with one
+variable, a flat point is only a candidate for a lowest point (a \emph{minimum})
+or a highest point (a \emph{maximum}); a further check, left for later, decides
+which.
 
-\exercise{Find the lowest point of $f(x,y)=x^2+y^2-6x$.}
-         {Find the lowest point of $f(x,y)=x^2+y^2-4x-2y$.}
+\exercise{Find the flat point of $f(x,y)=x^2+y^2-6x$.}
+\workspace[2cm]
+\exercise{Find the flat point of $f(x,y)=x^2+y^2-4y$.}
+\workspace[2cm]
+\exercise{Find the flat point of $f(x,y)=x^2+4y^2-8x$.}
+\workspace[2.2cm]
 
 \section*{Answers}
 
 \begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
-  \item \textbf{A:} $f(2,3)=2^2+(2)(3)=4+6=10$. \quad \textbf{B:} $f(1,2,3)=1\cdot 2+2\cdot 3+1\cdot 3=11$.
-  \item \textbf{A:} $\pd{f}{x}=6x$. \quad \textbf{B:} $\pd{f}{x}=2xy$.
-  \item \textbf{A:} $\pd{f}{y}=2$. \quad \textbf{B:} $\pd{f}{y}=x^2+3y^2$.
-  \item \textbf{A:} $\grad f=\begin{bmatrix}2x\\2y\end{bmatrix}$, at $(3,1)$ $\begin{bmatrix}6\\2\end{bmatrix}$. \quad \textbf{B:} $\grad f=\begin{bmatrix}2xy\\x^2\end{bmatrix}$, at $(1,3)$ $\begin{bmatrix}6\\1\end{bmatrix}$.
-  \item \textbf{A:} $2x-6=0\Rightarrow x=3$; $2y=0\Rightarrow y=0$; $(3,0)$. \quad \textbf{B:} $2x-4=0\Rightarrow x=2$; $2y-2=0\Rightarrow y=1$; $(2,1)$.
+  \item $f(2,3)=2^2+(2)(3)=4+6=10$.
+  \item $f(1,4)=2(1)+3(4)=2+12=14$.
+  \item $f(2,1,3)=2^2+(1)(3)=4+3=7$.
+  \item $\pd{f}{x}=6x$.
+  \item $\pd{f}{y}=2$.
+  \item $\pd{f}{y}=x^2+3y^2$.
+  \item $\gradv f=\begin{bmatrix}2x\\2y\end{bmatrix}$, at $\begin{bmatrix}3\\1\end{bmatrix}$ $\begin{bmatrix}6\\2\end{bmatrix}$.
+  \item $\gradv f=\begin{bmatrix}6x\\8y\end{bmatrix}$.
+  \item $\gradv f=\begin{bmatrix}2xy\\x^2\end{bmatrix}$, at $\begin{bmatrix}1\\2\end{bmatrix}$ $\begin{bmatrix}4\\1\end{bmatrix}$.
+  \item $2x-6=0\Rightarrow x=3$; $2y=0\Rightarrow y=0$; $\begin{bmatrix}3\\0\end{bmatrix}$.
+  \item $2x=0\Rightarrow x=0$; $2y-4=0\Rightarrow y=2$; $\begin{bmatrix}0\\2\end{bmatrix}$.
+  \item $2x-8=0\Rightarrow x=4$; $8y=0\Rightarrow y=0$; $\begin{bmatrix}4\\0\end{bmatrix}$.
 \end{enumerate}
 
 \end{document}

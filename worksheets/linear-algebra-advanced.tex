@@ -1,0 +1,150 @@
+\documentclass[11pt]{mlnotes}
+
+% Exercises: auto-numbered; answers collected at the back.
+\newcounter{exercise}
+\newcommand{\exercise}[1]{%
+  \par\smallskip\refstepcounter{exercise}%
+  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.}}\quad #1}
+
+\begin{document}
+
+\worksheethead{}{Linear Algebra (Advanced)}{}
+
+For students who have already taken a rigorous linear algebra course. Reviews are
+one line; the work is in the proofs. Prove each claim and use the workspace. This is
+the pure linear algebra that powers machine learning: similarity, eigenvalues, the
+singular value decomposition, operator norms, and least squares.
+
+\section{Norms, distance, and similarity}
+
+The length is $\norm{\vv{x}}=\sqrt{\vv{x}\T\vv{x}}$, the distance is
+$\norm{\vv{x}-\vv{y}}$, and the angle comes through
+$\cos\theta=\dfrac{\vv{x}\T\vv{y}}{\norm{\vv{x}}\,\norm{\vv{y}}}$. That cosine is the
+\textbf{cosine similarity} used to compare two embeddings.
+
+\exercise{\emph{(Cauchy--Schwarz)} Prove that $\abs{\vv{x}\T\vv{y}}\le\norm{\vv{x}}\,\norm{\vv{y}}$ for all $\vv{x},\vv{y}\in\R^{n}$. (Hint: the quadratic $\norm{\vv{x}-t\vv{y}}^2\ge 0$ holds for every real $t$; what must its discriminant satisfy?)}
+\workspace[4.5cm]
+\exercise{Using Cauchy--Schwarz, prove the triangle inequality $\norm{\vv{x}+\vv{y}}\le\norm{\vv{x}}+\norm{\vv{y}}$. (Hint: expand $\norm{\vv{x}+\vv{y}}^2$.)}
+\workspace[3.8cm]
+\exercise{An \textbf{orthogonal} matrix satisfies $\mat{Q}\T\mat{Q}=\mat{I}$. Show that $\norm{\mat{Q}\vv{x}}=\norm{\vv{x}}$ for every $\vv{x}$ (orthogonal maps preserve length).}
+\workspace[3cm]
+\exercise{For $\vv{x}=\begin{bmatrix}3\\-4\\12\end{bmatrix}$ compute $\norm{\vv{x}}_1$, $\norm{\vv{x}}_2$, and $\norm{\vv{x}}_\infty$. Then say in one sentence why driving $\norm{\cdot}_1$ down tends to make entries become exactly zero (sparse) while $\norm{\cdot}_2$ does not.}
+\workspace[3cm]
+\exercise{\emph{(cosine similarity)} For embeddings $\vv{u},\vv{v}$, the cosine similarity is $s(\vv{u},\vv{v})=\dfrac{\vv{u}\T\vv{v}}{\norm{\vv{u}}\,\norm{\vv{v}}}$. (a) Show that if $\vv{v}=c\,\vv{u}$ for some $c>0$ then $s=1$. (b) Show that an orthogonal matrix $\mat{Q}$ preserves it: $s(\mat{Q}\vv{u},\mat{Q}\vv{v})=s(\vv{u},\vv{v})$. Conclude why rotating an entire embedding space leaves every pairwise similarity unchanged.}
+\workspace[4.2cm]
+
+\section{Eigenvalues and eigenvectors}
+
+Recall $\mat{A}\vv{v}=\lambda\vv{v}$, with the $\lambda$ solving $\det(\mat{A}-\lambda\mat{I})=0$.
+
+\exercise{Find both eigenvalues and an eigenvector for each, of $\mat{A}=\begin{bmatrix}2&1\\1&2\end{bmatrix}$.}
+\workspace[3.5cm]
+\exercise{Verify for that $\mat{A}$ that $\tr(\mat{A})=\lambda_1+\lambda_2$ and $\det(\mat{A})=\lambda_1\lambda_2$.}
+\workspace[2.4cm]
+\exercise{\emph{(spectral theorem)} $\mat{A}$ is symmetric, so its eigenvectors are orthogonal: check their dot product is $0$. A symmetric matrix factors as $\mat{A}=\mat{U}\bm{\Lambda}\mat{U}\T$ with $\mat{U}$ orthogonal; write down $\mat{U}$ and $\bm{\Lambda}$ for this $\mat{A}$.}
+\workspace[3.2cm]
+\exercise{If $\lambda$ is an eigenvalue of an invertible $\mat{A}$ with eigenvector $\vv{v}$, show $1/\lambda$ is an eigenvalue of $\mat{A}\inv$ with the same eigenvector.}
+\workspace[2.6cm]
+
+\section{Quadratic forms and the Rayleigh quotient}
+
+The quantity $\vv{x}\T\mat{A}\vv{x}$ (with $\mat{A}$ symmetric) is the engine behind the
+operator norm and least squares.
+
+\exercise{Write $\vv{x}\T\mat{A}\vv{x}$ out in terms of $x_1,x_2$ for the $\mat{A}$ above.}
+\workspace[2.4cm]
+\exercise{\emph{(Rayleigh quotient)} Show that over all unit vectors ($\norm{\vv{x}}=1$), the maximum of $\vv{x}\T\mat{A}\vv{x}$ equals the largest eigenvalue of $\mat{A}$, attained at its eigenvector. (Hint: write $\vv{x}$ in the orthonormal eigenbasis, $\vv{x}=\sum_i c_i\vv{u}_i$, so $\vv{x}\T\mat{A}\vv{x}=\sum_i\lambda_i c_i^2$ with $\sum_i c_i^2=1$.)}
+\workspace[4.5cm]
+\exercise{Hence, for the $\mat{A}$ above, what is the maximum of $\vv{x}\T\mat{A}\vv{x}$ on the unit circle, and at which $\vv{x}$ is it reached?}
+\workspace[2.2cm]
+\exercise{Show that the Gram matrix $\mat{A}\T\mat{A}$ is positive semidefinite for \emph{any} $\mat{A}$, i.e. $\vv{x}\T\mat{A}\T\mat{A}\vv{x}\ge 0$ for all $\vv{x}$.}
+\workspace[2.4cm]
+
+\section{The singular value decomposition}
+
+Any matrix factors as $\mat{A}=\mat{U}\bm{\Sigma}\mat{V}\T$: the columns of $\mat{V}$ are
+eigenvectors of $\mat{A}\T\mat{A}$, the columns of $\mat{U}$ of $\mat{A}\mat{A}\T$, and the
+singular values are $\sigma_i=\sqrt{\lambda_i(\mat{A}\T\mat{A})}$.
+
+\exercise{Compute $\mat{A}\T\mat{A}$ for $\mat{A}=\begin{bmatrix}1&1\\1&1\end{bmatrix}$, find its eigenvalues, and hence the singular values of $\mat{A}$. What is the rank of $\mat{A}$?}
+\workspace[3.4cm]
+\exercise{For a rank-one matrix $\mat{A}=\vv{u}\vv{v}\T$ with $\norm{\vv{u}}=\norm{\vv{v}}=1$, what is its single nonzero singular value? (Hint: what is $\mat{A}\T\mat{A}$?)}
+\workspace[2.8cm]
+\exercise{\emph{(Eckart--Young)} The best rank-$k$ approximation of $\mat{A}$ (smallest error) is the truncated SVD keeping the $k$ largest singular values; the error in the operator norm is $\sigma_{k+1}$. If $\mat{A}$ has singular values $5,3,1$, what is the smallest possible error of a rank-$1$ approximation? Of a rank-$2$ one?}
+\workspace[2.6cm]
+\exercise{\emph{(LoRA)} A weight update $\Delta\mat{W}$ is $d\times d$. (a) How many numbers does it hold? (b) LoRA replaces it with a rank-$r$ product $\mat{B}\mat{A}$, where $\mat{B}$ is $d\times r$ and $\mat{A}$ is $r\times d$; how many numbers now? (c) For $d=1000$, $r=8$, compare the two counts. (d) By Eckart--Young, what is the smallest possible operator-norm error of the best rank-$r$ approximation to $\Delta\mat{W}$?}
+\workspace[3.4cm]
+
+\section{Operator norms and stability}
+
+The \textbf{operator norm} $\norm{\mat{A}}_{\mathrm{op}}=\max_{\norm{\vv{x}}=1}\norm{\mat{A}\vv{x}}$
+is the largest factor $\mat{A}$ stretches any vector by; it equals the largest
+singular value $\sigma_{\max}$. The Frobenius norm is
+$\norm{\mat{A}}_F=\sqrt{\sum_{ij}A_{ij}^2}=\sqrt{\sum_i\sigma_i^2}$.
+
+\begin{intuition}
+The operator norm is one number that bounds how much a matrix can amplify: no input
+grows by more than this factor, and some input grows by exactly it. In a neural
+network it is the Lipschitz constant of a linear layer, so shrinking it makes the
+layer less sensitive to noise in its input.
+\end{intuition}
+
+\exercise{Straight from the definition, prove that $\norm{\mat{A}\vv{x}}\le\norm{\mat{A}}_{\mathrm{op}}\norm{\vv{x}}$ for every $\vv{x}$. (Hint: for $\vv{x}\ne\vv{0}$, the vector $\vv{x}/\norm{\vv{x}}$ is a unit vector.)}
+\workspace[3cm]
+\exercise{\emph{(submultiplicativity)} Prove $\norm{\mat{A}\mat{B}}_{\mathrm{op}}\le\norm{\mat{A}}_{\mathrm{op}}\norm{\mat{B}}_{\mathrm{op}}$. (Hint: apply the previous inequality twice to $\norm{\mat{A}\mat{B}\vv{x}}$.)}
+\workspace[3cm]
+\exercise{Show that $\norm{\mat{A}}_{\mathrm{op}}=\sigma_{\max}$, the largest singular value. (Hint: $\norm{\mat{A}\vv{x}}^2=\vv{x}\T\mat{A}\T\mat{A}\vv{x}$; maximize over unit $\vv{x}$ with the Rayleigh result on $\mat{A}\T\mat{A}$.)}
+\workspace[3.4cm]
+\exercise{\emph{(spectral normalization)} A linear layer is the map $\vv{x}\mapsto\mat{W}\vv{x}$. (a) Show it is Lipschitz with constant $\norm{\mat{W}}_{\mathrm{op}}$, i.e. $\norm{\mat{W}\vv{x}-\mat{W}\vv{y}}\le\norm{\mat{W}}_{\mathrm{op}}\norm{\vv{x}-\vv{y}}$. (b) After rescaling $\mat{W}\leftarrow\mat{W}/\norm{\mat{W}}_{\mathrm{op}}$, what is the operator norm of the new matrix, and what does that guarantee about the layer's sensitivity to a change in its input?}
+\workspace[3.4cm]
+
+\section{Projection and least squares}
+
+The projection of $\vv{b}$ onto the column space of $\mat{A}$ is the closest point in it.
+
+\exercise{Find the projection of $\vv{b}=\begin{bmatrix}2\\3\end{bmatrix}$ onto the line through $\vv{a}=\begin{bmatrix}1\\0\end{bmatrix}$, using $\dfrac{\vv{a}\vv{a}\T}{\norm{\vv{a}}^2}\vv{b}$.}
+\workspace[2.8cm]
+\exercise{\emph{(normal equations)} Minimize $\norm{\mat{A}\vv{x}-\vv{b}}^2$ by setting its gradient to zero, and show this gives $\mat{A}\T\mat{A}\vv{x}=\mat{A}\T\vv{b}$, hence $\vv{x}=(\mat{A}\T\mat{A})\inv\mat{A}\T\vv{b}$. (Hint: $\grad_{\vv{x}}\norm{\mat{A}\vv{x}-\vv{b}}^2=2\mat{A}\T(\mat{A}\vv{x}-\vv{b})$.)}
+\workspace[3.6cm]
+\exercise{In one sentence: why is this the same formula you will derive next unit for the closed-form solution of linear regression?}
+\workspace[2cm]
+
+\section{Challenges}
+
+\exercise{Prove the cyclic property of the trace, $\tr(\mat{A}\mat{B})=\tr(\mat{B}\mat{A})$, and use it to show $\norm{\mat{A}}_F^2=\tr(\mat{A}\T\mat{A})=\sum_i\sigma_i^2$.}
+\workspace[4cm]
+\exercise{\emph{(condition number)} For an invertible $\mat{A}$ define the condition number $\kappa(\mat{A})=\sigma_{\max}/\sigma_{\min}=\norm{\mat{A}}_{\mathrm{op}}\norm{\mat{A}\inv}_{\mathrm{op}}$. (a) Show $\norm{\mat{A}\inv}_{\mathrm{op}}=1/\sigma_{\min}$. (b) If $\mat{A}\vv{x}=\vv{b}$ and $\vv{b}$ is perturbed to $\vv{b}+\delta\vv{b}$, show $\dfrac{\norm{\delta\vv{x}}}{\norm{\vv{x}}}\le\kappa(\mat{A})\,\dfrac{\norm{\delta\vv{b}}}{\norm{\vv{b}}}$. So a large condition number means tiny input errors get amplified, one reason some models train unstably.}
+\workspace[4.5cm]
+
+\section*{Answers}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+  \item $\norm{\vv{x}-t\vv{y}}^2=\norm{\vv{x}}^2-2t\,\vv{x}\T\vv{y}+t^2\norm{\vv{y}}^2\ge 0$ for all $t$; a quadratic in $t$ that is never negative has discriminant $\le 0$, giving $(\vv{x}\T\vv{y})^2\le\norm{\vv{x}}^2\norm{\vv{y}}^2$.
+  \item $\norm{\vv{x}+\vv{y}}^2=\norm{\vv{x}}^2+2\,\vv{x}\T\vv{y}+\norm{\vv{y}}^2\le\norm{\vv{x}}^2+2\norm{\vv{x}}\norm{\vv{y}}+\norm{\vv{y}}^2=(\norm{\vv{x}}+\norm{\vv{y}})^2$ by Cauchy--Schwarz; take square roots.
+  \item $\norm{\mat{Q}\vv{x}}^2=(\mat{Q}\vv{x})\T(\mat{Q}\vv{x})=\vv{x}\T\mat{Q}\T\mat{Q}\vv{x}=\vv{x}\T\vv{x}=\norm{\vv{x}}^2$.
+  \item $\norm{\vv{x}}_1=19$, $\norm{\vv{x}}_2=\sqrt{169}=13$, $\norm{\vv{x}}_\infty=12$. The $\norm{\cdot}_1$ penalty pulls on every entry with constant strength even near $0$, so it drives small entries exactly to $0$; the $\norm{\cdot}_2$ pull weakens as an entry shrinks, so it never forces an exact zero.
+  \item (a) $s=\dfrac{\vv{u}\T(c\vv{u})}{\norm{\vv{u}}\,\norm{c\vv{u}}}=\dfrac{c\norm{\vv{u}}^2}{c\norm{\vv{u}}^2}=1$. (b) $(\mat{Q}\vv{u})\T(\mat{Q}\vv{v})=\vv{u}\T\vv{v}$ and $\norm{\mat{Q}\vv{u}}=\norm{\vv{u}}$, $\norm{\mat{Q}\vv{v}}=\norm{\vv{v}}$, so the ratio is unchanged; a rotation is orthogonal, hence leaves every similarity fixed.
+  \item $\det(\mat{A}-\lambda\mat{I})=(2-\lambda)^2-1=0\Rightarrow\lambda=3,1$. For $\lambda=3$, $\vv{v}=\begin{bmatrix}1\\1\end{bmatrix}$; for $\lambda=1$, $\vv{v}=\begin{bmatrix}1\\-1\end{bmatrix}$.
+  \item $\tr(\mat{A})=4=3+1$; $\det(\mat{A})=3=3\cdot 1$.
+  \item $\begin{bmatrix}1\\1\end{bmatrix}\cdot\begin{bmatrix}1\\-1\end{bmatrix}=0$; $\mat{U}=\tfrac{1}{\sqrt2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}$, $\bm{\Lambda}=\begin{bmatrix}3&0\\0&1\end{bmatrix}$.
+  \item $\mat{A}\vv{v}=\lambda\vv{v}\Rightarrow\vv{v}=\lambda\mat{A}\inv\vv{v}\Rightarrow\mat{A}\inv\vv{v}=\tfrac1\lambda\vv{v}$.
+  \item $\vv{x}\T\mat{A}\vv{x}=2x_1^2+2x_1x_2+2x_2^2$.
+  \item In the eigenbasis $\vv{x}\T\mat{A}\vv{x}=\sum_i\lambda_i c_i^2$ with $c_i^2\ge 0$, $\sum_i c_i^2=1$: a weighted average of the $\lambda_i$, so $\le\lambda_{\max}$, with equality when all weight sits on the top eigenvector.
+  \item Maximum $=3$, at $\vv{x}=\tfrac{1}{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix}$.
+  \item $\vv{x}\T\mat{A}\T\mat{A}\vv{x}=(\mat{A}\vv{x})\T(\mat{A}\vv{x})=\norm{\mat{A}\vv{x}}^2\ge 0$.
+  \item $\mat{A}\T\mat{A}=\begin{bmatrix}2&2\\2&2\end{bmatrix}$, eigenvalues $4,0$, singular values $2,0$, rank $1$.
+  \item $\mat{A}\T\mat{A}=\vv{v}(\vv{u}\T\vv{u})\vv{v}\T=\vv{v}\vv{v}\T$ (since $\vv{u}\T\vv{u}=1$); its nonzero eigenvalue is $\norm{\vv{v}}^2=1$, so $\sigma=1$.
+  \item Rank-$1$ error $\sigma_2=3$; rank-$2$ error $\sigma_3=1$.
+  \item (a) $d^2$. (b) $2dr$. (c) $1{,}000{,}000$ vs $16{,}000$ ($\approx 62.5\times$ fewer). (d) $\sigma_{r+1}$.
+  \item For $\vv{x}\ne\vv{0}$, $\norm{\mat{A}(\vv{x}/\norm{\vv{x}})}\le\norm{\mat{A}}_{\mathrm{op}}$; multiply by $\norm{\vv{x}}$.
+  \item $\norm{\mat{A}\mat{B}\vv{x}}\le\norm{\mat{A}}_{\mathrm{op}}\norm{\mat{B}\vv{x}}\le\norm{\mat{A}}_{\mathrm{op}}\norm{\mat{B}}_{\mathrm{op}}\norm{\vv{x}}$; take the max over unit $\vv{x}$.
+  \item $\norm{\mat{A}\vv{x}}^2=\vv{x}\T\mat{A}\T\mat{A}\vv{x}$; the max over unit $\vv{x}$ is the Rayleigh maximum $\lambda_{\max}(\mat{A}\T\mat{A})=\sigma_{\max}^2$, so $\norm{\mat{A}}_{\mathrm{op}}=\sigma_{\max}$.
+  \item (a) $\norm{\mat{W}\vv{x}-\mat{W}\vv{y}}=\norm{\mat{W}(\vv{x}-\vv{y})}\le\norm{\mat{W}}_{\mathrm{op}}\norm{\vv{x}-\vv{y}}$. (b) Operator norm $1$, so the layer is $1$-Lipschitz: an input change of size $\varepsilon$ moves the output by at most $\varepsilon$.
+  \item $\vv{a}\vv{a}\T=\begin{bmatrix}1&0\\0&0\end{bmatrix}$, $\norm{\vv{a}}^2=1$, so the projection is $\begin{bmatrix}1&0\\0&0\end{bmatrix}\begin{bmatrix}2\\3\end{bmatrix}=\begin{bmatrix}2\\0\end{bmatrix}$.
+  \item $2\mat{A}\T(\mat{A}\vv{x}-\vv{b})=\vv{0}\Rightarrow\mat{A}\T\mat{A}\vv{x}=\mat{A}\T\vv{b}\Rightarrow\vv{x}=(\mat{A}\T\mat{A})\inv\mat{A}\T\vv{b}$.
+  \item Linear regression minimizes the same squared error $\norm{\mat{A}\vv{x}-\vv{b}}^2$ (predictions $\mat{A}\vv{x}$ against targets $\vv{b}$), so its closed form is exactly the normal equations.
+  \item $\tr(\mat{A}\mat{B})=\sum_{ij}A_{ij}B_{ji}=\tr(\mat{B}\mat{A})$. Then $\norm{\mat{A}}_F^2=\sum_{ij}A_{ij}^2=\tr(\mat{A}\T\mat{A})$; with $\mat{A}\T\mat{A}=\mat{V}\bm{\Sigma}^2\mat{V}\T$, this is $\tr(\bm{\Sigma}^2)=\sum_i\sigma_i^2$.
+  \item (a) $\mat{A}\inv=\mat{V}\bm{\Sigma}\inv\mat{U}\T$ has singular values $1/\sigma_i$; the largest is $1/\sigma_{\min}$. (b) $\mat{A}\,\delta\vv{x}=\delta\vv{b}\Rightarrow\norm{\delta\vv{x}}\le\norm{\delta\vv{b}}/\sigma_{\min}$, and $\norm{\vv{b}}=\norm{\mat{A}\vv{x}}\le\sigma_{\max}\norm{\vv{x}}$; multiply to get $\dfrac{\norm{\delta\vv{x}}}{\norm{\vv{x}}}\le\dfrac{\sigma_{\max}}{\sigma_{\min}}\dfrac{\norm{\delta\vv{b}}}{\norm{\vv{b}}}$.
+\end{enumerate}
+
+\end{document}

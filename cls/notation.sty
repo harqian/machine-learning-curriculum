@@ -52,6 +52,11 @@
 
 % ---- calculus / optimization ----
 \newcommand{\grad}{\nabla}
+\newcommand{\gradwrt}[1]{\nabla_{\vv{#1}}}       % gradient w.r.t. a variable vector, e.g. \gradwrt{x} = grad wrt bold x
+\newcommand{\gradx}{\nabla_{\vv{x}}}             % gradient with respect to the vector x
+\newcommand{\grady}{\nabla_{\vv{y}}}
+\newcommand{\gradv}{\nabla_{\vv{v}}}             % gradient w.r.t. the canonical input vector v = [x;y]
+\newcommand{\gradu}{\nabla_{\vv{u}}}             % gradient w.r.t. a second vector u (e.g. the 3-input example)
 \newcommand{\dd}{\mathop{}\!\mathrm{d}}          % differential
 \newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
 \newcommand{\dydx}[2]{\frac{\dd #1}{\dd #2}}

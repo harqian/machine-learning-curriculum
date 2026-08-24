@@ -1,11 +1,10 @@
 \documentclass[11pt]{mlnotes}
 
-% Exercises: each comes in two interchangeable versions, A and B (B is harder).
+% Exercises: auto-numbered; answers collected at the back.
 \newcounter{exercise}
-\newcommand{\exercise}[2]{%
+\newcommand{\exercise}[1]{%
   \par\smallskip\refstepcounter{exercise}%
-  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.A}}\quad #1\par
-  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.B}}\quad #2}
+  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.}}\quad #1}
 
 \begin{document}
 
@@ -13,8 +12,7 @@
   {extras that show up later: a few special functions, and a few more matrix moves}
 
 A grab-bag of operations you will meet in the model sheets. Each is shown once,
-then you practice it. \textbf{Every exercise comes in two versions, A and B; do
-whichever one you like.} Answers are at the back.
+then you practice it. Answers are at the back.
 
 \section{The exponential function and the logarithm}
 
@@ -37,12 +35,10 @@ $\ln(e^x)=x$. Where $e^x$ shoots up, $\ln$ pulls big numbers back down.
   \node[black!45,font=\footnotesize] at (axis cs:2.4,2.0){$y=x$};
 \end{axis}
 \end{tikzpicture}
-\caption{$e^x$ (blue) and $\ln x$ (teal) are mirror images across the dashed line
-$y=x$, because each undoes the other.}
+\caption{$e^x$ and $\ln x$ are mirror images across the dashed line $y=x$.}
 \end{figure}
 
 \exercise{Is $e^x$ ever equal to $0$ or negative?}
-         {What is $\ln(1)$? What is $\ln(e)$?}
 
 \section{The sigmoid function}
 
@@ -60,12 +56,13 @@ inputs give nearly $0$, and $0$ gives exactly $\tfrac12$.
   \addplot[very thick,nnin,domain=-6:6,samples=90]{1/(1+exp(-x))};
 \end{axis}
 \end{tikzpicture}
-\caption{The sigmoid never leaves the band between $0$ and $1$ (top dashed line),
-crossing $\tfrac12$ at $x=0$.}
 \end{figure}
 
+\begin{intuition}
+The sigmoid squashes any number into a value between 0 and 1, turning a raw score into something you can read like a chance or a percentage.
+\end{intuition}
+
 \exercise{Compute $\sigma(0)$.}
-         {As $x$ grows very large and positive, what number does $\sigma(x)$ approach? And as $x$ grows very large and negative?}
 
 \section{The ReLU function}
 
@@ -81,12 +78,9 @@ numbers alone and turns every negative number into $0$.
   \addplot[very thick,nnin] coordinates {(-3,0) (0,0) (3,3)};
 \end{axis}
 \end{tikzpicture}
-\caption{$\relu$ is flat at $0$ for negative inputs, then rises as a straight line
-for positive inputs.}
 \end{figure}
 
 \exercise{Compute $\relu(-2)$ and $\relu(5)$.}
-         {Compute $\relu(-4)+\relu(3)+\relu(-1)+\relu(6)$.}
 
 \section{The softmax function}
 
@@ -101,8 +95,11 @@ is $2$ and
   \softmax([0,0])=\left[\tfrac{1}{2},\tfrac{1}{2}\right].
 \]
 
+\begin{intuition}
+Softmax turns any list of scores into positive numbers that add up to 1, like splitting 100\% of a vote among the options, with the biggest score taking the biggest share.
+\end{intuition}
+
 \exercise{Compute $\softmax([0,0,0])$.}
-         {Compute $\softmax([1,0])$ (leave your answer in terms of $e$).}
 
 \section{Trace}
 
@@ -113,7 +110,6 @@ The \textbf{trace} of a square matrix is the sum of its diagonal entries.
 \]
 
 \exercise{Find $\tr\begin{bmatrix}\textcolor{nnin}{2}&0&1\\0&\textcolor{nnin}{5}&0\\1&0&\textcolor{nnin}{3}\end{bmatrix}$.}
-         {Find $\tr\begin{bmatrix}1&2&3\\4&5&6\\7&8&9\end{bmatrix}$.}
 
 \section{Determinant}
 
@@ -141,12 +137,15 @@ determinant.
   \node[black!65,font=\footnotesize] at (0.5,0.5) {area $1$};
 \end{tikzpicture}
 \caption{The matrix $\begin{bmatrix}3&0\\0&2\end{bmatrix}$ stretches the dashed unit
-square (area $1$) into the blue rectangle, whose area is $6$, exactly the
+square into the blue rectangle. The factor its area grows by is exactly the
 determinant $3\cdot 2-0\cdot 0=6$.}
 \end{figure}
 
+\begin{intuition}
+The determinant is the factor by which the matrix scales area; if it is zero, the matrix flattens everything onto a line, which is why it has no inverse.
+\end{intuition}
+
 \exercise{Find $\det\begin{bmatrix}3&2\\1&4\end{bmatrix}$.}
-         {Find $\det\begin{bmatrix}5&3\\2&-1\end{bmatrix}$.}
 
 \section{Diagonal matrices}
 
@@ -158,7 +157,6 @@ vector by one scales each entry on its own.
 \]
 
 \exercise{Compute $\begin{bmatrix}5&0\\0&2\end{bmatrix}\begin{bmatrix}3\\4\end{bmatrix}$.}
-         {Compute $\begin{bmatrix}3&0&0\\0&2&0\\0&0&5\end{bmatrix}\begin{bmatrix}1\\4\\2\end{bmatrix}$.}
 
 \section{Symmetric matrices}
 
@@ -171,19 +169,18 @@ entry in row $j$, column $i$.
 \]
 
 \exercise{Is $\begin{bmatrix}4&7\\7&1\end{bmatrix}$ symmetric?}
-         {Is $\begin{bmatrix}2&1&4\\1&5&0\\4&1&3\end{bmatrix}$ symmetric?}
 
 \section*{Answers}
 
 \begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
-  \item \textbf{A:} No: $e^x$ is always positive. \quad \textbf{B:} $\ln(1)=0$ and $\ln(e)=1$.
-  \item \textbf{A:} $\sigma(0)=\frac{1}{1+1}=\frac{1}{2}$. \quad \textbf{B:} it approaches $1$ (large positive) and approaches $0$ (large negative).
-  \item \textbf{A:} $\relu(-2)=0$, $\relu(5)=5$. \quad \textbf{B:} $0+3+0+6=9$.
-  \item \textbf{A:} each $e^0=1$, total $3$, so $\left[\tfrac{1}{3},\tfrac{1}{3},\tfrac{1}{3}\right]$. \quad \textbf{B:} $\left[\tfrac{e}{e+1},\tfrac{1}{e+1}\right]\approx[0.73,\,0.27]$.
-  \item \textbf{A:} $2+5+3=10$. \quad \textbf{B:} $1+5+9=15$.
-  \item \textbf{A:} $3\cdot 4-2\cdot 1=10$. \quad \textbf{B:} $5\cdot(-1)-3\cdot 2=-11$.
-  \item \textbf{A:} $\begin{bmatrix}15\\8\end{bmatrix}$. \quad \textbf{B:} $\begin{bmatrix}3\\8\\10\end{bmatrix}$.
-  \item \textbf{A:} Yes ($7=7$). \quad \textbf{B:} No: entry $(2,3)=0$ but $(3,2)=1$, so it is not symmetric.
+  \item No: $e^x$ is always positive.
+  \item $\sigma(0)=\frac{1}{1+1}=\frac{1}{2}$.
+  \item $\relu(-2)=0$, $\relu(5)=5$.
+  \item each $e^0=1$, total $3$, so $\left[\tfrac{1}{3},\tfrac{1}{3},\tfrac{1}{3}\right]$.
+  \item $2+5+3=10$.
+  \item $3\cdot 4-2\cdot 1=10$.
+  \item $\begin{bmatrix}15\\8\end{bmatrix}$.
+  \item Yes ($7=7$).
 \end{enumerate}
 
 \end{document}

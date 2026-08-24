@@ -1,0 +1,207 @@
+\documentclass[11pt]{mlnotes}
+
+% Exercises: auto-numbered; answers collected at the back.
+\newcounter{exercise}
+\newcommand{\exercise}[1]{%
+  \par\smallskip\refstepcounter{exercise}%
+  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.}}\quad #1}
+
+\begin{document}
+
+\worksheethead{}{Iterative Linear Regression}{}
+
+\section{Why step instead of solve}
+
+The closed-form solution from the Linear Regression sheet gives the best weights in
+one shot:
+\[
+  \vv{w}=(\mat{X}\T\mat{X})\inv\mat{X}\T\vv{y}.
+\]
+Reading it off needs the inverse $(\mat{X}\T\mat{X})\inv$. For a line that matrix is
+$2$ by $2$ and easy to invert, but $\mat{X}\T\mat{X}$ is as wide as the number of
+weights, and inverting a big matrix is a huge amount of arithmetic. The models later
+in the course have thousands of weights and no such formula at all.
+
+So instead of solving in one shot, we start from any guess for the weights and
+\textbf{improve it a little at a time}, until the error stops shrinking. The rest of
+this sheet is that idea.
+
+\section{Stepping downhill}
+
+The derivative points the way a function \emph{increases}. To make the function
+\emph{smaller}, move the other way: subtract a piece of the derivative. From a point
+$x$, the next point is
+\[
+  x_{\text{new}}=x-\alpha\,\dydx{f}{x}(x).
+\]
+The number $\alpha$ (the Greek letter alpha, just a name) is the \textbf{step size}:
+how far to move each time. It is kept small, and here is why.
+
+\begin{intuition}
+The derivative is only a \emph{local} picture: it tells you which way is downhill
+right where you are standing. Take a
+few steps and the slope has changed, so this reading is worth trusting only a little
+way. 
+\end{intuition}
+
+Take $f(x)=x^2$, so $\dydx{f}{x}(x)=2x$, with step size $\alpha=0.25$. Starting at
+$x=4$, one step is
+\[
+  x_{\text{new}}=4-0.25\,(2\cdot 4)=4-0.25\,(8)=4-2=2.
+\]
+
+\exercise{From $x=2$, take the next step of $f(x)=x^2$ with $\alpha=0.25$ (use $\dydx{f}{x}(x)=2x$).}
+\workspace[1.8cm]
+\exercise{From $x=1$, take the next step of $f(x)=x^2$ with $\alpha=0.25$.}
+\workspace[1.8cm]
+
+The steps so far are $4,2,1,0.5,\dots$, heading toward $0$. At $x=0$ the derivative
+$2x$ is $0$, so the step subtracts nothing and the point stops moving: $0$ is the
+flat point (the lowest point of the bowl $x^2$).
+
+\exercise{Compute the derivative $2x$ at $x=0$ to check the steps stop there.}
+\workspace[1.4cm]
+
+\section{The downhill step for linear regression}
+
+The thing we want to shrink is the total squared error. From the Linear Regression
+sheet, $E(\vv{w})=(\mat{X}\vv{w}-\vv{y})\T(\mat{X}\vv{w}-\vv{y})$ has gradient
+\[
+  \gradwrt{w} E(\vv{w})=2\,\mat{X}\T(\mat{X}\vv{w}-\vv{y}).
+\]
+The piece $\mat{X}\vv{w}-\vv{y}$ is the \textbf{error vector}, so the gradient is
+just $2\,\mat{X}\T$ times the error vector. The downhill step is the same as before,
+now moving the whole weight vector at once:
+\[
+  \vv{w}_{\text{new}}=\vv{w}-\alpha\,\gradwrt{w} E(\vv{w}).
+\]
+No inverse appears anywhere: each step is a multiply and a subtract, which is why
+this works even when the matrix would be too big to invert.
+
+For a line through the origin, $\est{y}=w\,x$, there is a single weight $w$ and
+$\mat{X}$ is one column. Then $\mat{X}\T\mat{X}$ is the single number
+$S=x_1^2+x_2^2+\cdots$ and $\mat{X}\T\vv{y}$ is the single number
+$P=x_1y_1+x_2y_2+\cdots$ (both from the last challenge on the Linear Regression
+sheet). The gradient becomes one number,
+\[
+  \dydx{E}{w}(w)=2Sw-2P,
+\]
+and the step is $w_{\text{new}}=w-\alpha\,(2Sw-2P)$.
+
+We will fit the line $\est{y}=w\,x$ to the two points $(1,4)$ and $(2,3)$.
+
+\exercise{Compute $S=x_1^2+x_2^2$ for the points $(1,4)$ and $(2,3)$.}
+\workspace[1.6cm]
+\exercise{Compute $P=x_1y_1+x_2y_2$ for the points $(1,4)$ and $(2,3)$.}
+\workspace[1.6cm]
+\exercise{Write the gradient $\dydx{E}{w}(w)=2Sw-2P$ using your $S$ and $P$.}
+\workspace[1.6cm]
+
+\section{Taking many steps to reach the best weight}
+
+With $S=5$ and $P=10$ the gradient is $\dydx{E}{w}(w)=10w-20$. Use step size
+$\alpha=0.05$ and start at $w=0$. The first step:
+\[
+  \dydx{E}{w}(0)=10(0)-20=-20,\qquad
+  w_{\text{new}}=0-0.05(-20)=0+1=1.
+\]
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=11cm, height=6.8cm,
+  xlabel={$w$}, ylabel={$E(w)$},
+  xmin=-0.2, xmax=3.2, ymin=0, ymax=27,
+  xtick={0,1,2,3}, ytick={5,10,15,20,25},
+  grid=both, grid style={line width=.1pt, draw=gray!25},
+  axis lines=left, clip=false,
+]
+  % error bowl E(w) = 5w^2 - 20w + 25 for the points (1,4),(2,3)
+  \addplot[nnin, very thick, domain=-0.1:3.1, samples=100] {5*x^2-20*x+25};
+  % the walk: w = 0, 1, 1.5, 1.75, 2  with E = 25, 10, 6.25, 5.3125, 5
+  \draw[orange, thick, ->] (axis cs:0,25) -- (axis cs:1,10);
+  \draw[orange, thick, ->] (axis cs:1,10) -- (axis cs:1.5,6.25);
+  \draw[orange, thick, ->] (axis cs:1.5,6.25) -- (axis cs:1.75,5.3125);
+  \fill[orange] (axis cs:0,25) circle (2.2pt);
+  \fill[orange] (axis cs:1,10) circle (2.2pt);
+  \fill[orange] (axis cs:1.5,6.25) circle (2.2pt);
+  \fill[orange] (axis cs:1.75,5.3125) circle (2.2pt);
+  \fill[black] (axis cs:2,5) circle (2.2pt);
+  \node[orange, anchor=west] at (axis cs:0.06,25) {\scriptsize $w=0$};
+  \node[orange, anchor=south west] at (axis cs:1.03,10) {\scriptsize $w=1$};
+  \node[orange, anchor=south west] at (axis cs:1.52,6.25) {\scriptsize $w=1.5$};
+  \node[black, anchor=south west] at (axis cs:2.03,5) {\scriptsize $w=2$ (lowest)};
+  \node[nnin, anchor=west] at (axis cs:2.35,20) {\scriptsize $E(w)=5w^2-20w+25$};
+\end{axis}
+\end{tikzpicture}
+\caption{Each step moves the weight $w$ (orange) downhill on the error curve, closer
+to the lowest point $w=2$. The steps shrink as the curve flattens, so the weight
+edges toward $2$ without landing exactly on it.}
+\end{figure}
+
+\exercise{From $w=1$, take the next step (the gradient is $10w-20$, and $\alpha=0.05$).}
+\workspace[2cm]
+\exercise{From $w=1.5$, take the next step.}
+\workspace[2cm]
+\exercise{From $w=1.75$, take the next step.}
+\workspace[2cm]
+
+The weights $0,\;1,\;1.5,\;1.75,\;1.875,\dots$ close in on the best weight. The
+exact best weight from the closed form is $w=P/S$.
+
+\exercise{Compute $P/S$ with $S=5$ and $P=10$, and check the steps are heading toward it.}
+\workspace[1.6cm]
+
+The gap to $P/S$ halves every step but never reaches $0$ exactly, so in practice we
+stop once the weight barely changes.
+
+\section{One step of the full two-weight problem}
+
+The same step works on the full line $\est{y}=w_1+w_2x$, and this is where skipping
+the inverse pays off. Take the three points $(1,3),(2,1),(3,5)$ from the Linear
+Regression sheet, so
+\[
+  \mat{X}=\begin{bmatrix}1&1\\1&2\\1&3\end{bmatrix},\qquad
+  \vv{y}=\begin{bmatrix}3\\1\\5\end{bmatrix},
+\]
+starting at $\vv{w}=\begin{bmatrix}0\\0\end{bmatrix}$ with $\alpha=0.01$. At this
+start the predictions $\mat{X}\vv{w}$ are all $0$, so the error vector is
+$\mat{X}\vv{w}-\vv{y}=\begin{bmatrix}-3\\-1\\-5\end{bmatrix}$.
+
+\exercise{The gradient is $2\,\mat{X}\T(\mat{X}\vv{w}-\vv{y})$. Multiply $\mat{X}\T\begin{bmatrix}-3\\-1\\-5\end{bmatrix}$, double it, then take the step $\vv{w}_{\text{new}}=\vv{w}-0.01\,\gradwrt{w}E(\vv{w})$ to find the new weights.}
+\workspace[3.4cm]
+\exercise{With the new weights $\vv{w}=\begin{bmatrix}0.18\\0.40\end{bmatrix}$, compute the new predictions $\mat{X}\vv{w}$ and the new error vector $\mat{X}\vv{w}-\vv{y}$. Check each entry is smaller in size than in $\begin{bmatrix}-3\\-1\\-5\end{bmatrix}$.}
+\workspace[3.4cm]
+
+Repeating this step many times lands on the closed-form answer
+$\vv{w}=\begin{bmatrix}1\\1\end{bmatrix}$ you found before, reached by stepping
+instead of by inverting a matrix.
+
+\section{Challenges}
+
+\exercise{\emph{(a step size that is too big)} A large step trusts the local reading too far. Redo the single-weight run from $w=0$ with $\alpha=0.2$ instead of $0.05$ (gradient still $10w-20$). Compute the first two steps and describe what the weight does.}
+\workspace[3cm]
+
+\exercise{\emph{(the flat point)} Compute the gradient $10w-20$ at the best weight $w=2$. Explain, using the step formula, why a step from $w=2$ leaves the weight unchanged.}
+\workspace[2.6cm]
+
+\section*{Answers}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
+  \item $x_{\text{new}}=2-0.25(2\cdot 2)=2-0.25(4)=2-1=1$.
+  \item $x_{\text{new}}=1-0.25(2\cdot 1)=1-0.25(2)=1-0.5=0.5$.
+  \item $2\cdot 0=0$. The derivative is $0$, so the step subtracts nothing and the point stays at $0$.
+  \item $S=1^2+2^2=1+4=5$.
+  \item $P=(1)(4)+(2)(3)=4+6=10$.
+  \item $\dydx{E}{w}(w)=2(5)w-2(10)=10w-20$.
+  \item $\dydx{E}{w}(1)=10(1)-20=-10$, so $w_{\text{new}}=1-0.05(-10)=1+0.5=1.5$.
+  \item $\dydx{E}{w}(1.5)=10(1.5)-20=-5$, so $w_{\text{new}}=1.5-0.05(-5)=1.5+0.25=1.75$.
+  \item $\dydx{E}{w}(1.75)=10(1.75)-20=-2.5$, so $w_{\text{new}}=1.75-0.05(-2.5)=1.75+0.125=1.875$.
+  \item $P/S=10/5=2$. The weights $1,1.5,1.75,1.875$ are climbing toward $2$.
+  \item $\mat{X}\T\begin{bmatrix}-3\\-1\\-5\end{bmatrix}=\begin{bmatrix}-3-1-5\\-3-2-15\end{bmatrix}=\begin{bmatrix}-9\\-20\end{bmatrix}$. Doubling: $\gradwrt{w}E(\vv{w})=\begin{bmatrix}-18\\-40\end{bmatrix}$. Step: $\vv{w}_{\text{new}}=\begin{bmatrix}0\\0\end{bmatrix}-0.01\begin{bmatrix}-18\\-40\end{bmatrix}=\begin{bmatrix}0.18\\0.40\end{bmatrix}$.
+  \item Predictions $\mat{X}\vv{w}=\begin{bmatrix}0.18+0.40\\0.18+0.80\\0.18+1.20\end{bmatrix}=\begin{bmatrix}0.58\\0.98\\1.38\end{bmatrix}$. Error vector $\mat{X}\vv{w}-\vv{y}=\begin{bmatrix}0.58-3\\0.98-1\\1.38-5\end{bmatrix}=\begin{bmatrix}-2.42\\-0.02\\-3.62\end{bmatrix}$. Sizes $2.42,0.02,3.62$ are each smaller than $3,1,5$.
+  \item Step $1$: $\dydx{E}{w}(0)=-20$, $w_{\text{new}}=0-0.2(-20)=4$. Step $2$: $\dydx{E}{w}(4)=10(4)-20=20$, $w_{\text{new}}=4-0.2(20)=4-4=0$. The weight bounces $0\to 4\to 0$ and never settles: the step size is too big.
+  \item $10(2)-20=0$. The step is $w_{\text{new}}=2-0.05(0)=2$: with gradient $0$ the step subtracts nothing, so the weight stays at the flat point.
+\end{enumerate}
+
+\end{document}

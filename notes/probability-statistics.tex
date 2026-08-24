@@ -1,19 +1,17 @@
 \documentclass[11pt]{mlnotes}
 
-% Exercises: each comes in two interchangeable versions, A and B (B is harder).
+% Exercises: auto-numbered; answers collected at the back.
 \newcounter{exercise}
-\newcommand{\exercise}[2]{%
+\newcommand{\exercise}[1]{%
   \par\smallskip\refstepcounter{exercise}%
-  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.A}}\quad #1\par
-  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.B}}\quad #2}
+  \textbf{\textcolor{mlink}{Exercise \arabic{exercise}.}}\quad #1}
 
 \begin{document}
 
 \worksheethead{Machine Learning Foundations}{Probability and Statistics}%
   {chance, averages, spread, and how two measurements move together}
 
-Each idea is shown once, then you practice it. \textbf{Every exercise comes in two
-versions, A and B; do whichever one you like.} Answers are at the back.
+Each idea is shown once, then you practice it. Answers are at the back.
 
 \section{A little probability}
 
@@ -30,7 +28,6 @@ Rolling one six-sided die:
 \]
 
 \exercise{Rolling one die, what is the probability of rolling a $5$ or a $6$?}
-         {Rolling two dice, what is the probability that both show the same number? (There are $36$ equally likely outcomes.)}
 
 \section{The mean (average)}
 
@@ -41,8 +38,11 @@ by how many there are. We write it $\bar{x}$ (``x-bar'').
   \text{for }[4,8,6]:\ \ \bar{x}=\frac{4+8+6}{3}=\frac{18}{3}=6.
 \]
 
+\begin{intuition}
+The mean is the balance point of the numbers: the spot where they would balance if you placed them along a seesaw.
+\end{intuition}
+
 \exercise{Find the mean of $[10,2,4,8]$.}
-         {Find the mean of $[-2,4,1,5]$.}
 
 \section{Spread: variance and standard deviation}
 
@@ -71,12 +71,13 @@ $-2,-2,2,2$, their squares are $4,4,4,4$, so
   \draw[mthm,thick] (3,-0.68)--(3,-0.12);
   \node[black!60,font=\footnotesize,right] at (5.2,-0.4) {large spread};
 \end{tikzpicture}
-\caption{Both rows have the same mean (purple line). The top row sits close to it
-(small variance); the bottom row sits far from it (large variance).}
 \end{figure}
 
+\begin{intuition}
+The standard deviation is, roughly, how far a typical number sits from the mean.
+\end{intuition}
+
 \exercise{Find the mean, variance, and standard deviation of $[1,1,7,7]$.}
-         {Find the mean, variance, and standard deviation of $[2,4,6,8]$.}
 
 \section{Covariance: how two measurements move together}
 
@@ -110,8 +111,6 @@ big $y$), negative means they move oppositely, near zero means no pattern.
     \node[font=\footnotesize] at (1.8,-0.8) {near zero};
   \end{scope}
 \end{tikzpicture}
-\caption{Each dot is one $(x,y)$ pair. Left: as $x$ grows, $y$ grows (positive
-covariance). Middle: as $x$ grows, $y$ falls (negative). Right: no pattern.}
 \end{figure}
 
 For $(1,2),(2,4),(3,6)$: the means are $\bar{x}=2$ and $\bar{y}=4$, and the
@@ -124,7 +123,6 @@ between $-1$ and $1$, called the \textbf{correlation}: $+1$ is a perfect upward
 line, $-1$ a perfect downward line, $0$ no straight-line relationship.
 
 \exercise{Find the covariance of $(1,5),(2,3),(3,1)$. Is it positive or negative?}
-         {Find the covariance of $(2,1),(4,2),(6,3)$. Is it positive or negative?}
 
 \section{The covariance matrix}
 
@@ -141,16 +139,15 @@ For two features $x$ and $y$ with $\Var(x)=4$, $\Var(y)=9$, and covariance $2$:
 \]
 
 \exercise{Write the covariance matrix for two features with $\Var(a)=5$, $\Var(b)=3$, and covariance $-1$.}
-         {Write the $3\times 3$ covariance matrix for three features with $\Var(a)=4$, $\Var(b)=9$, $\Var(c)=1$, $\Cov(a,b)=2$, $\Cov(a,c)=0$, $\Cov(b,c)=-3$.}
 
 \section*{Answers}
 
 \begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*]
-  \item \textbf{A:} $\frac{2}{6}=\frac{1}{3}$. \quad \textbf{B:} the doubles are $(1,1),\dots,(6,6)$, so $\frac{6}{36}=\frac{1}{6}$.
-  \item \textbf{A:} $\frac{10+2+4+8}{4}=\frac{24}{4}=6$. \quad \textbf{B:} $\frac{-2+4+1+5}{4}=\frac{8}{4}=2$.
-  \item \textbf{A:} mean $4$, squares $9,9,9,9$, variance $\frac{36}{4}=9$, standard deviation $3$. \quad \textbf{B:} mean $5$, distances $-3,-1,1,3$, squares $9,1,1,9$, variance $\frac{20}{4}=5$, standard deviation $\sqrt{5}$.
-  \item \textbf{A:} products $-2,0,-2$; covariance $-\frac{4}{3}$, negative. \quad \textbf{B:} $\bar{x}=4$, $\bar{y}=2$; products $(-2)(-1)=2$, $0$, $(2)(1)=2$; covariance $\frac{4}{3}$, positive.
-  \item \textbf{A:} $\begin{bmatrix}5 & -1\\ -1 & 3\end{bmatrix}$. \quad \textbf{B:} $\begin{bmatrix}4 & 2 & 0\\ 2 & 9 & -3\\ 0 & -3 & 1\end{bmatrix}$.
+  \item $\frac{2}{6}=\frac{1}{3}$.
+  \item $\frac{10+2+4+8}{4}=\frac{24}{4}=6$.
+  \item mean $4$, squares $9,9,9,9$, variance $\frac{36}{4}=9$, standard deviation $3$.
+  \item products $-2,0,-2$; covariance $-\frac{4}{3}$, negative.
+  \item $\begin{bmatrix}5 & -1\\ -1 & 3\end{bmatrix}$.
 \end{enumerate}
 
 \end{document}
