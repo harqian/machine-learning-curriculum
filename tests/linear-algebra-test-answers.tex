@@ -1,0 +1,44 @@
+\documentclass[11pt]{mlworksheet}
+
+\begin{document}
+
+% answer key masthead: same Huge title + blue rule as the test, no Name bar
+{\Huge\bfseries Linear Algebra Arithmetic Test: Answer Key}\par\vspace{0.5em}%
+{\color{mlink}\rule{\linewidth}{1.2pt}}\par\vspace{1.4em}
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=*,itemsep=0.9em]
+
+  \item $2$ rows, $3$ columns. $P_{13}=1$ (row $1$, column $3$). $P_{21}=3$ (row $2$, column $1$).
+
+  \item $\R^4$ (four entries, so a point in four-dimensional space).
+
+  \item $2\begin{bmatrix}3&1\\0&2\end{bmatrix}=\begin{bmatrix}6&2\\0&4\end{bmatrix}$, then add:
+  $\begin{bmatrix}6&2\\0&4\end{bmatrix}+\begin{bmatrix}1&1\\4&0\end{bmatrix}=\begin{bmatrix}7&3\\4&4\end{bmatrix}$.
+
+  \item $4\cdot2+1\cdot3+2\cdot(-1)=8+3-2=9$.
+
+  \item $\sqrt{8^2+15^2}=\sqrt{64+225}=\sqrt{289}=17$.
+
+  \item $\begin{bmatrix}1&3\\2&0\end{bmatrix}\begin{bmatrix}4\\2\end{bmatrix}=\begin{bmatrix}1\cdot4+3\cdot2\\2\cdot4+0\cdot2\end{bmatrix}=\begin{bmatrix}10\\8\end{bmatrix}$.
+
+  \item $\begin{bmatrix}2&0\\1&2\end{bmatrix}\begin{bmatrix}3&4\\1&5\end{bmatrix}
+  =\begin{bmatrix}2\cdot3+0\cdot1 & 2\cdot4+0\cdot5\\ 1\cdot3+2\cdot1 & 1\cdot4+2\cdot5\end{bmatrix}
+  =\begin{bmatrix}6&8\\5&14\end{bmatrix}$.
+
+  \item $\begin{bmatrix}5&2&9\\1&0&3\end{bmatrix}\T=\begin{bmatrix}5&1\\2&0\\9&3\end{bmatrix}$ (rows become columns).
+
+  \item Column one $\begin{bmatrix}4\\2\end{bmatrix}$, column two $\begin{bmatrix}1\\5\end{bmatrix}$.
+
+  \item $ad-bc=3\cdot1-2\cdot1=1$, so the inverse is $\dfrac{1}{1}\begin{bmatrix}1&-2\\-1&3\end{bmatrix}=\begin{bmatrix}1&-2\\-1&3\end{bmatrix}$.
+
+  \item $\mat{A}\mat{B}=\begin{bmatrix}1&2\\0&1\end{bmatrix}\begin{bmatrix}1&0\\1&1\end{bmatrix}
+  =\begin{bmatrix}1\cdot1+2\cdot1 & 1\cdot0+2\cdot1\\ 0\cdot1+1\cdot1 & 0\cdot0+1\cdot1\end{bmatrix}
+  =\begin{bmatrix}3&2\\1&1\end{bmatrix}$, so $(\mat{A}\mat{B})\T=\begin{bmatrix}3&1\\2&1\end{bmatrix}$.
+
+  \item $\begin{bmatrix}2&0\\0&3\end{bmatrix}\begin{bmatrix}1\\4\end{bmatrix}=\begin{bmatrix}2\cdot1\\3\cdot4\end{bmatrix}=\begin{bmatrix}2\\12\end{bmatrix}$.
+
+  \item $\begin{bmatrix}2\\5\\1\end{bmatrix}\odot\begin{bmatrix}3\\2\\4\end{bmatrix}=\begin{bmatrix}2\cdot3\\5\cdot2\\1\cdot4\end{bmatrix}=\begin{bmatrix}6\\10\\4\end{bmatrix}$ (multiply entry by matching entry).
+
+\end{enumerate}
+
+\end{document}
